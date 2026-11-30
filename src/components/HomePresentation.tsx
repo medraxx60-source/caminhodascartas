@@ -48,13 +48,20 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: () => voi
 
 function HomeReviewCarousel() {
   const { data } = useQuery({ queryKey: ["public-reviews"], queryFn: () => listPublicReviews(), staleTime: 60_000 });
-  const viewport = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+  const items = (data?.items.filter(r => !!r.comment?.trim()) ?? []).slice(0, 3);
+  const count = items.length;
+  const [position, setPosition] = useState(1);
+  const [animate, setAnimate] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [playing, setPlaying] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const items = (data?.items.filter(r => !!r.comment?.trim()) ?? []).slice(0, 3);
-  const count = items.length;
+  const [interacting, setInteracting] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const lock = useRef(false);
+  const active = count > 1 ? ((position - 1 + count) % count) : 0;
+  const slides = count > 1 ? [items[count - 1]!, ...items, items[0]!] : items;
+
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
@@ -65,45 +72,100 @@ function HomeReviewCarousel() {
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
+
   useEffect(() => {
-    if (!playing || reducedMotion || count < 2 || expanded) return;
+    lock.current = false;
+    setAnimate(false);
+    setMoving(false);
+    setPosition(count > 1 ? 1 : 0);
+  }, [count]);
+
+  const finish = () => {
+    if (!lock.current) return;
+    setAnimate(false);
+    if (position === 0) setPosition(count);
+    else if (position === count + 1) setPosition(1);
+    lock.current = false;
+    setMoving(false);
+  };
+
+  // A timed fallback also handles interrupted transitions in mobile WebViews.
+  useEffect(() => {
+    if (!moving) return;
+    const timer = window.setTimeout(finish, 550);
+    return () => window.clearTimeout(timer);
+  }, [moving, position, count]);
+
+  const move = (target: number) => {
+    if (count < 2 || lock.current || target === position) return;
+    setExpanded(null);
+    if (reducedMotion) {
+      setAnimate(false);
+      setPosition(((target - 1 + count) % count) + 1);
+      return;
+    }
+    lock.current = true;
+    setAnimate(true);
+    setMoving(true);
+    setPosition(target);
+  };
+
+  // Restart the dwell time after every manual navigation; only the pause
+  // control, expanded feedback or an ongoing gesture suspends rotation.
+  useEffect(() => {
+    if (!playing || reducedMotion || count < 2 || expanded || moving || interacting) return;
     const timer = window.setInterval(() => {
-      const el = viewport.current;
-      if (!el || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight || !el.clientWidth) return;
-      const current = Math.round(el.scrollLeft / el.clientWidth);
-      el.scrollTo({ left: ((current + 1) % count) * el.clientWidth, behavior: "smooth" });
+      if (!document.hidden) move(position + 1);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [playing, reducedMotion, count, expanded]);
-  const move = (index: number) => {
-    const el = viewport.current;
-    if (!el || !count) return;
-    setPlaying(false);
-    const next = (index + count) % count;
-    el.scrollTo({ left: next * el.clientWidth, behavior: reducedMotion ? "auto" : "smooth" });
-  };
+  }, [playing, reducedMotion, count, expanded, moving, interacting, position]);
+
   if (!data?.count) return null;
   return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-6 max-w-[400px]">
     <p className="flex items-center justify-center gap-1.5 text-xs text-gold"><Star className="h-3 w-3 fill-gold" aria-hidden="true" />{data.average.toFixed(1).replace(".", ",")}/5 · {data.count} avaliações</p>
-    {items.length > 0 && <>
-      <div ref={viewport} className="no-scrollbar mt-2.5 flex snap-x snap-mandatory overflow-x-auto" onPointerDown={() => setPlaying(false)} onFocusCapture={() => setPlaying(false)} onScroll={event => {
-        const el = event.currentTarget;
-        if (el.clientWidth) setActive(Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth))));
-      }}>
-        {items.map((review, index) => <figure key={review.id} className="w-full min-w-0 shrink-0 snap-center rounded-xl bg-card px-3.5 py-3" aria-label={`Avaliação ${index + 1} de ${items.length}`}>
-          <div className="flex gap-0.5" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`h-3 w-3 ${n <= review.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} aria-hidden="true" />)}</div>
-          <blockquote className={`mt-2 break-words text-[14px] leading-[1.45] tracking-normal text-muted-foreground ${expanded === review.id ? "" : "line-clamp-3"}`}>“{review.comment}”</blockquote>
-          {(review.comment?.length ?? 0) > 140 && <Button variant="link" className="h-7 px-0 text-xs text-gold" aria-expanded={expanded === review.id} onClick={() => setExpanded(expanded === review.id ? null : review.id)}>{expanded === review.id ? "Ler menos" : "Ler mais"}</Button>}
-          <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
-        </figure>)}
+    {count > 0 && <>
+      <div className="home-review-viewport mt-2.5 overflow-hidden"
+        onTouchStart={event => {
+          const finger = event.touches[0];
+          if (!finger) return;
+          touch.current = { x: finger.clientX, y: finger.clientY };
+          setInteracting(true);
+        }}
+        onTouchCancel={() => { touch.current = null; setInteracting(false); }}
+        onTouchEnd={event => {
+          const start = touch.current;
+          const finger = event.changedTouches[0];
+          touch.current = null;
+          setInteracting(false);
+          if (!start || !finger) return;
+          const dx = finger.clientX - start.x;
+          const dy = finger.clientY - start.y;
+          if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) move(position + (dx < 0 ? 1 : -1));
+        }}>
+        <div className={`home-review-track ${animate ? "is-moving" : ""}`}
+          style={{ transform: `translate3d(-${(count > 1 ? position : 0) * 100}%, 0, 0)` }}
+          onTransitionEnd={event => {
+            if (event.target === event.currentTarget && event.propertyName === "transform") finish();
+          }}>
+          {slides.map((review, index) => {
+            const clone = count > 1 && (index === 0 || index === count + 1);
+            const visible = !clone && index === (count > 1 ? active + 1 : 0);
+            return <div key={`${review.id}-${index}`} className="home-review-slide" aria-hidden={!visible}>
+              <figure className="h-full rounded-xl bg-card px-3.5 py-3" aria-label={`Avaliação ${count > 1 ? ((index - 1 + count) % count) + 1 : 1} de ${count}`}>
+                <div className="flex gap-0.5" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`h-3 w-3 ${n <= review.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} aria-hidden="true" />)}</div>
+                <blockquote className={`mt-2 break-words text-[14px] leading-[1.45] tracking-normal text-muted-foreground ${expanded === review.id ? "" : "line-clamp-3"}`}>“{review.comment}”</blockquote>
+                {(review.comment?.length ?? 0) > 140 && <Button variant="link" tabIndex={visible ? 0 : -1} className="h-7 px-0 text-xs text-gold" aria-expanded={expanded === review.id} onClick={() => setExpanded(expanded === review.id ? null : review.id)}>{expanded === review.id ? "Ler menos" : "Ler mais"}</Button>}
+                <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
+              </figure>
+            </div>;
+          })}
+        </div>
       </div>
-      {items.length > 1 && <div className="mt-1 flex items-center justify-center gap-0">
-        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Avaliação anterior" onClick={() => move(active - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-        <div className="flex min-w-0 flex-wrap items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-11 w-6 shrink-0 p-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
-        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Próxima avaliação" onClick={() => move(active + 1)}><ChevronRight className="h-4 w-4" /></Button>
-        {!reducedMotion && <Button variant="ghost" size="icon" className="h-11 w-9 shrink-0 text-gold/75" aria-label={playing ? "Pausar avaliações automáticas" : "Retomar avaliações automáticas"} onClick={() => setPlaying(value => !value)}>{playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</Button>}
+      {count > 1 && <div className="relative mt-1 flex items-center justify-center">
+        <Button variant="ghost" size="icon" className="h-11 w-8 shrink-0 justify-end p-0 pr-1 text-gold" aria-label="Avaliação anterior" onClick={() => move(position - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+        <div className="flex items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-11 w-5 shrink-0 p-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i + 1)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
+        <Button variant="ghost" size="icon" className="h-11 w-8 shrink-0 justify-start p-0 pl-1 text-gold" aria-label="Próxima avaliação" onClick={() => move(position + 1)}><ChevronRight className="h-4 w-4" /></Button>
+        {!reducedMotion && <Button variant="ghost" size="icon" className="absolute right-0 h-11 w-9 text-gold/75" aria-label={playing ? "Pausar avaliações automáticas" : "Retomar avaliações automáticas"} onClick={() => setPlaying(value => !value)}>{playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</Button>}
       </div>}
     </>}
   </section>;

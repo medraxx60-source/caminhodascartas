@@ -20,3 +20,29 @@
   box-shadow: none;
 }
 .home-presentation .home-cta:hover { background: var(--card); }
+
+/* Only the review cards may animate; override the site's static-mode reset
+   on this track without changing any other page or animation. */
+.home-presentation .home-review-viewport {
+  touch-action: pan-y pinch-zoom;
+}
+.home-presentation .home-review-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  transition: none !important;
+}
+.home-presentation .home-review-track.is-moving {
+  transition: transform 460ms cubic-bezier(.22, .61, .36, 1) !important;
+}
+.home-presentation .home-review-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-inline: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-presentation .home-review-track.is-moving {
+    transition: none !important;
+  }
+}

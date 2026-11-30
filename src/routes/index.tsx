@@ -10,7 +10,7 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
 import { HomePresentation } from "@/components/HomePresentation";
 import { useConversion } from "@/lib/use-conversion";
 import { getConversionContext, PENDING_UPGRADE_KEY } from "@/lib/conversion-tracking";
-import { Check, Copy, Menu, MessageCircle } from "lucide-react";
+import { Check, Copy, Menu, MessageCircle, Heart, BriefcaseBusiness, Coins, Users, Sparkles, HeartPulse, Compass, ChevronLeft } from "lucide-react";
 import { CardBack, CardReveal, cardImage } from "@/components/TarotCard";
 import { EXPANSION_KEY, parseExpansion } from "@/lib/reading-expansion";
 import { CARDS, PLANS, formatBRL, type PlanId , CATEGORIES, type Category } from "@/lib/lenormand";
@@ -72,6 +72,8 @@ const FREE_DRAFT_KEY = "entre_cartas_free_draft";
 function Index() {
   const [plan, setPlan] = useState<PlanId | null>(null);
   const [step, setStep] = useState(0);
+  // Keep original outer steps for drafts, ritual, cards and Pix.
+  const [consultStage, setConsultStage] = useState<"subject" | "question" | "plan">("subject");
   const [ritualDone, setRitualDone] = useState(false);
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState<Category | null>(null);
@@ -132,6 +134,7 @@ function Index() {
       if (!d) { sessionStorage.removeItem(PROGRESS_KEY); return; }
       setPlan(d.plan); if (d.category) setCategory(d.category as Category); setQuestion(d.question);
       setPicked(d.picked); setRitualDone(d.ritualDone); setStep(d.step); setRestored(true);
+      if (d.step === 1 && d.category) setConsultStage(d.question.trim().length >= 10 ? "plan" : "question");
     } catch {}
   }, []);
   // Shortcuts from the end of a reading: /?plano=profunda&categoria=Amor...
@@ -143,7 +146,7 @@ function Index() {
       const saved = pl ? parseExpansion(sessionStorage.getItem(EXPANSION_KEY), pl) : null;
       if (saved) sessionStorage.removeItem(EXPANSION_KEY);
       if (!pl && !cat) return;
-      if (cat && (CATEGORIES as readonly string[]).includes(cat)) setCategory(cat as Category);
+      if (cat && (CATEGORIES as readonly string[]).includes(cat)) { setCategory(cat as Category); setConsultStage("question"); }
       if (pl && pl in PLANS) {
         setPlan(pl as PlanId); setDeck(shuffle(CARDS.length)); setStep(1);
         // Expansion: keep the previous question and cards, user only picks the remaining ones.
@@ -357,23 +360,36 @@ function Index() {
   if (p && picked.length < p.count) missing.push(`Escolher mais ${p.count - picked.length} carta(s)`);
   const ready = !!p && missing.length === 0;
 
-  const goStep = (s: number) => { setStep(s); };
-  // Home starts with the topic (connection first); the plan is preselected and shown with its price before the cards.
+  const goStep = (s: number) => {
+    if (step === 2 && s === 1) setConsultStage("plan");
+    setStep(s);
+  };
+  const chooseSubject = (c: Category) => {
+    if (category !== c) {
+      setCategory(c);
+      setQuestion((prev) => questionAfterCategoryChange(prev, QUESTION_SUGGESTIONS));
+    }
+    setConsultStage("question");
+  };
+  const backConsult = () => {
+    if (consultStage === "plan") setConsultStage("question");
+    else if (consultStage === "question") setConsultStage("subject");
+    else goStep(0);
+  };
+  const stageNumber = consultStage === "subject" ? 1 : consultStage === "question" ? 2 : 3;
+  const categoryIcons = [Heart, BriefcaseBusiness, Coins, Users, Sparkles, HeartPulse, Compass];
+  // Home starts with the topic; the selected plan remains available on the separate plan screen.
   const startWith = (c: Category | null, explicitPlan?: PlanId) => {
     if (freePending) return;
     const def: PlanId = explicitPlan ?? plan ?? (freeEligible ? "essencial" : "profunda");
     if (def === "essencial" && freeEligible) track("free_start", def);
     choosePlan(def);
-    if (c) {
-      setCategory(c);
-      setQuestion((prev) => questionAfterCategoryChange(prev, QUESTION_SUGGESTIONS));
-      // O campo só aparece depois que o passo 1 é renderizado. Sem abrir o teclado.
-      scrollToId("pergunta", 250);
-    }
+    if (c) chooseSubject(c);
+    else setConsultStage("subject");
     try { navigator.vibrate?.(30); } catch {}
     goStep(1);
   };
-  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }); }, [step, ritualDone]);
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }); }, [step, ritualDone, consultStage]);
   // When the last card is drawn, bring the payment button under the thumb.
   useEffect(() => {
     if (p && picked.length === p.count && !token) scrollToId("ver-interpretacao", 700);
@@ -382,7 +398,19 @@ function Index() {
   return (
     <div className="mystic min-h-screen">
     <main className={`mx-auto min-h-screen max-w-xl ${step === 0 ? "px-4 pb-6" : "px-5 pb-20"}`}>
-      {step > 0 && (
+      {step === 1 && (
+        <div className="pt-5">
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={backConsult} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 bg-card text-gold"><ChevronLeft className="h-5 w-5" /></button>
+            <p className="flex-1 text-center font-display text-xl text-gold">Caminho das Cartas</p>
+            <span className="w-11 text-right text-xs text-muted-foreground">{stageNumber}/3</span>
+          </div>
+          <div className="mt-4 flex gap-1.5" role="progressbar" aria-label="Progresso da consulta" aria-valuemin={0} aria-valuemax={3} aria-valuenow={stageNumber}>
+            {[1, 2, 3].map(n => <span key={n} className={`h-1 flex-1 rounded-full ${n <= stageNumber ? "bg-gold" : "bg-border"}`} />)}
+          </div>
+        </div>
+      )}
+      {step === 2 && (
         <div className="flex items-center gap-3 pt-5">
           <button onClick={() => goStep(step - 1)} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 bg-card text-gold text-xl">‹</button>
           <p className="flex-1 text-center font-display text-xl text-foreground">Caminho das Cartas</p>
@@ -430,51 +458,56 @@ function Index() {
       <HomePresentation disabled={freePending} onConsult={() => startWith(null, plan && !isFreePlan(plan) ? plan : freeEligible ? "profunda" : "essencial")} />
       </>)}
 
-      {p && step === 1 && (
+      {p && step === 1 && consultStage === "subject" && (
         <section className="mt-8">
-          <div className="text-center">
-            <h2 className="font-display text-3xl font-semibold text-foreground">Sobre o que é sua consulta?</h2>
+          <h2 className="text-center font-display text-3xl font-semibold leading-tight text-gold">Qual assunto deseja consultar?</h2>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            {CATEGORIES.map((c, i) => {
+              const Icon = categoryIcons[i] ?? Compass;
+              return <button key={c} type="button" onClick={() => chooseSubject(c)} aria-pressed={category === c}
+                className={`flex min-h-28 flex-col items-center justify-center gap-3 rounded-xl border p-3 text-center text-sm font-medium ${category === c ? "border-gold bg-secondary text-gold" : "border-border bg-card text-foreground"}`}>
+                <Icon className="h-6 w-6 text-gold" strokeWidth={1.5} aria-hidden="true" />
+                <span>{c}</span>
+              </button>;
+            })}
           </div>
-          <div className="mt-6 rounded-xl border border-border bg-card p-4 shadow-sm">
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => (
-                <button key={c} type="button" onClick={() => { if (category !== c) { setCategory(c); setQuestion((prev) => questionAfterCategoryChange(prev, QUESTION_SUGGESTIONS)); } scrollToId("pergunta", 100); }} aria-pressed={category === c}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-medium  ${category === c ? "border-gold bg-gold text-background shadow-lg" : "border-gold/70 bg-background text-gold hover:bg-gold hover:text-background"}`}>
-                  {c}
-                </button>
-              ))}
+        </section>
+      )}
+
+      {p && step === 1 && consultStage === "question" && category && (
+        <section className="mt-8">
+          <p className="text-center text-sm text-gold">{category}</p>
+          <h2 className="mt-2 text-center font-display text-3xl font-semibold leading-tight text-gold">O que você deseja saber?</h2>
+          <Textarea id="pergunta" aria-label="Sua pergunta" placeholder="Escreva sua pergunta aqui..." className="mt-6 min-h-36 bg-card text-base" maxLength={1000}
+            value={question} onChange={(e) => setQuestion(e.target.value)}
+            onFocus={(e) => { const el = e.currentTarget; setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 300); }} />
+          {qLen > 0 && !qOk && <p className="mt-2 text-xs text-muted-foreground">Escreva pelo menos {MIN_Q} caracteres.</p>}
+          {!question.trim() && (
+            <div className="mt-4">
+              <p className="text-xs text-muted-foreground">Sugestões de perguntas</p>
+              <div className="mt-2 flex flex-col gap-2">
+                {(QUESTION_SUGGESTIONS[category] ?? QUESTION_SUGGESTIONS["Outros assuntos"]!).map((suggestion) => (
+                  <button key={suggestion} type="button" onClick={() => setQuestion(suggestion)} className="rounded-lg border border-border bg-card px-3 py-3 text-left text-sm text-foreground">“{suggestion}”</button>
+                ))}
+              </div>
             </div>
-            {category && (<>
-              <h3 className="mt-6 font-display text-2xl font-semibold text-foreground">Qual é a sua pergunta?</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Conte o que você gostaria de saber. Escreva com suas próprias palavras e receba uma leitura direcionada à sua situação.</p>
-              <Textarea id="pergunta" className="mt-4 min-h-32 bg-background text-base" maxLength={1000}
-                value={question} onChange={(e) => setQuestion(e.target.value)}
-                onFocus={(e) => { const el = e.currentTarget; setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 300); }} />
-              {!question.trim() && (
-                <div className="mt-3">
-                  <p className="text-xs text-muted-foreground">Sem ideias? Toque em uma sugestão:</p>
-                  <div className="mt-2 flex flex-col gap-2">
-                    {(QUESTION_SUGGESTIONS[category] ?? QUESTION_SUGGESTIONS["Outros assuntos"]!).map((s) => (
-                      <button key={s} type="button" onClick={() => setQuestion(s)} className="rounded-full border border-gold/50 bg-background/60 px-4 py-2.5 text-left text-sm text-foreground active:bg-gold active:text-background">“{s}”</button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>)}
-            <p className={`mt-2 text-sm ${qOk ? "text-gold" : category && qLen > 0 ? "text-destructive" : "text-muted-foreground"}`}>
-              {!category ? "" : qOk ? "Sua pergunta está pronta ✓" : "Conte um pouco mais sobre sua dúvida (ao menos uma frase)"}
-            </p>
-          </div>
-          <h3 className="mt-8 font-display text-2xl font-semibold text-foreground">Quantas cartas abrir?</h3>
-          <div className="mt-3 space-y-2">
+          )}
+          <Button size="lg" className="gold-button mt-6 h-12 w-full rounded-xl text-base" disabled={!qOk} onClick={() => setConsultStage("plan")}>Continuar</Button>
+        </section>
+      )}
+
+      {p && step === 1 && consultStage === "plan" && (
+        <section className="mt-8">
+          <h2 className="text-center font-display text-3xl font-semibold leading-tight text-gold">Escolha sua consulta</h2>
+          <div className="mt-6 space-y-3">
             {(Object.keys(PLANS) as PlanId[]).map((id) => {
               const pl = PLANS[id];
               const active = plan === id;
               return (
                 <button key={id} type="button" onClick={() => choosePlan(id)} aria-pressed={active}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left  ${active ? "border-gold bg-secondary shadow-[0_0_24px_-8px] shadow-gold" : "border-border bg-card"}`}>
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left  ${active ? "border-gold bg-secondary" : "border-border bg-card"}`}>
                   <span className="min-w-0">
-                    <span className="block font-display text-xl font-semibold leading-tight">{pl.count} cartas · {pl.name}{id === "profunda" && <span className="ml-2 align-middle text-[10px] uppercase tracking-wider text-gold">✦ Bom equilíbrio</span>}</span>
+                    <span className="block font-display text-xl font-semibold leading-tight">{pl.count} cartas · {pl.name}</span>
                     <span className="block text-xs text-muted-foreground">{PLAN_HINT[id]}</span>
                   </span>
                   <span className="shrink-0 font-display text-xl font-bold text-gold">{priceLabel(id)}</span>
@@ -485,9 +518,9 @@ function Index() {
           {free?.enabled && free.reason === "device_already_used" && <p className="mt-3 text-xs text-muted-foreground">Você já aproveitou sua primeira consulta de cortesia neste aparelho.</p>}
           {free?.reason === "unavailable" && <p className="mt-3 text-xs text-muted-foreground">Não foi possível verificar sua cortesia neste momento. Os planos pagos continuam disponíveis.</p>}
           {free?.enabled && free.reason === "network_limit" && <p className="mt-3 text-xs text-muted-foreground">O limite de consultas gratuitas desta rede foi atingido temporariamente. Você pode tentar novamente mais tarde ou conhecer nossos planos.</p>}
-          <Button id="escolher-cartas" size="lg" className="gold-button mt-8 h-14 w-full scroll-mb-6 rounded-xl text-lg"
-            onClick={() => (qOk ? goStep(2) : document.getElementById("pergunta")?.focus())}>
-            {qOk ? "Escolher minhas cartas" : !category ? "Escolha um assunto para continuar" : "Escreva sua pergunta para continuar"}
+          <Button id="escolher-cartas" size="lg" className="gold-button mt-6 h-12 w-full rounded-xl text-base"
+            onClick={() => { if (qOk) goStep(2); else setConsultStage(category ? "question" : "subject"); }}>
+            Escolher minhas cartas
           </Button>
         </section>
       )}

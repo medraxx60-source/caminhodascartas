@@ -1,13 +1,17 @@
 .home-presentation { letter-spacing: 0; }
-/* Original full-bleed banner, restored: same source image, proportion and soft top/bottom fade. */
+/* Original full-bleed banner starts at the top; the intro overlaps its faded lower edge. */
 .home-hero {
   display: block;
   width: calc(100% + 2rem);
   max-width: none;
   margin-inline: -1rem;
   height: auto;
-  mask-image: linear-gradient(to bottom, transparent, black 15%, black 80%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 80%, transparent);
+  mask-image: linear-gradient(to bottom, black 0%, black 67%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 67%, transparent 100%);
+}
+.home-intro {
+  margin-top: calc(-1 * clamp(20px, 6vw, 34px));
+  z-index: 1;
 }
 .home-presentation .home-cta {
   background: var(--secondary);

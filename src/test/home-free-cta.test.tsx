@@ -74,7 +74,9 @@ describe("três telas independentes sem alterar as regras", () => {
       expect(planButton(5)).toHaveAttribute("aria-pressed", "true");
       expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Escolher minhas cartas" }));
-      expect(screen.getByRole("heading", { name: "Antes de abrir suas cartas…" })).toBeVisible();
+      expect(screen.getByRole("heading", { name: "Escolha 5 cartas" })).toBeVisible();
+      expect(screen.getByText("Respire fundo e mentalize sua pergunta.")).toBeVisible();
+      expect(screen.queryByRole("heading", { name: "Antes de abrir suas cartas…" })).not.toBeInTheDocument();
       back();
       expect(screen.getByRole("heading", { name: "Escolha sua consulta" })).toBeVisible();
       expect(mocks.createFree).not.toHaveBeenCalled();

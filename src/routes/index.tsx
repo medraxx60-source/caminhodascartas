@@ -654,12 +654,21 @@ function Index() {
           </div>
         </DialogContent>
       </Dialog>
-      <footer className={`${step === 0 ? "mt-5 pt-4" : "mt-24 pt-6"} space-y-2 border-t border-border/60 text-center text-xs text-muted-foreground`}>
+      {step === 0 ? (
+        <footer className="mt-2 text-center text-xs text-muted-foreground">
+          <a href={helpLink("planos")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm text-gold"><MessageCircle className="h-4 w-4" aria-hidden="true" />Suporte pelo WhatsApp</a>
+          <div className="mt-3 space-y-2 border-t border-border/60 pt-4">
+            <p>Tiragens para reflexão e autoconhecimento. Não substituem orientação médica, jurídica ou financeira.</p>
+            <p>© {new Date().getFullYear()} Caminho das Cartas</p>
+          </div>
+        </footer>
+      ) : (
+      <footer className={"mt-24 pt-6 space-y-2 border-t border-border/60 text-center text-xs text-muted-foreground"}>
         <p>Tiragens para reflexão e autoconhecimento. Não substituem orientação médica, jurídica ou financeira.</p>
         <p>© {new Date().getFullYear()} Caminho das Cartas · Todos os direitos reservados.</p>
-        {step === 0 && <a href={helpLink("planos")} target="_blank" rel="noreferrer" className="mr-3 inline-block text-gold underline underline-offset-4">Suporte pelo WhatsApp</a>}
         <a href="/admin" className="inline-block text-muted-foreground/60 hover:underline">Acesso administrativo</a>
       </footer>
+      )}
       {step > 0 && <HelpButton screen={token ? "pagamento" : step === 0 ? "planos" : step === 1 ? "pergunta" : "cartas"} orderCode={orderCode || undefined} />}
     </main>
     </div>

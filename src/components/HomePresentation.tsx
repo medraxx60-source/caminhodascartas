@@ -11,18 +11,20 @@ import "./home-presentation.css";
 export function HomePresentation({ onConsult, disabled }: { onConsult: () => void; disabled: boolean }) {
   return <div className="home-presentation">
     <img src={heroSrc} alt="Caminho das Cartas" width={1200} height={564} fetchPriority="high" className="home-hero" />
-    <section className="pt-3 text-center">
-      <h1 className="mx-auto max-w-[320px] font-display text-[26px] font-semibold leading-[1.05] text-gold sm:max-w-sm sm:text-3xl">O que as cartas revelam sobre você?</h1>
-      <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">Faça sua pergunta e receba uma leitura personalizada do Baralho Cigano.</p>
-      <p className="mt-3 text-xs text-muted-foreground">Consultas a partir de</p>
-      <p className="mt-0.5 font-display text-3xl font-semibold leading-none text-gold">{formatBRL(Math.min(...Object.values(PLANS).map(p => p.priceCents)))}</p>
-      <Button className="home-cta mt-4 h-12 w-full rounded-xl text-base" disabled={disabled} onClick={onConsult}>Consultar minhas cartas</Button>
-      <p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />Privado · Sem cadastro · Online</p>
+    <section className="mx-auto max-w-[400px] pt-4 text-center">
+      <h1 className="mx-auto max-w-[320px] font-display text-[28px] font-semibold leading-[1.12] tracking-normal text-gold [text-wrap:balance] sm:text-[30px]"><span className="block">O que as cartas revelam</span><span className="block">sobre você?</span></h1>
+      <p className="mx-auto mt-3 max-w-[310px] text-[14px] leading-[1.45] tracking-normal text-muted-foreground [text-wrap:balance]">Faça sua pergunta e receba uma leitura personalizada do Baralho Cigano.</p>
+      <div className="mt-4 space-y-1">
+        <p className="text-xs leading-snug text-muted-foreground">Consultas a partir de</p>
+        <p className="font-display text-[30px] font-semibold leading-none tracking-normal text-gold">{formatBRL(Math.min(...Object.values(PLANS).map(p => p.priceCents)))}</p>
+      </div>
+      <Button className="home-cta mt-4 h-12 w-full rounded-xl text-[15px] leading-tight tracking-normal" disabled={disabled} onClick={onConsult}>Consultar minhas cartas</Button>
+      <p className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs leading-snug tracking-normal text-muted-foreground"><LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />Privado · Sem cadastro · Online</p>
     </section>
     <HomeReviewCarousel />
-    <section className="mt-5 border-t border-border/60 pt-4">
-      <Button className="home-cta h-12 w-full rounded-xl text-base" disabled={disabled} onClick={onConsult}>Consultar minhas cartas</Button>
-      <details className="mt-3 group/faq">
+    <section className="mx-auto mt-4 max-w-[400px] border-t border-border/60 pt-4">
+      <Button className="home-cta h-12 w-full rounded-xl text-[15px] leading-tight tracking-normal" disabled={disabled} onClick={onConsult}>Consultar minhas cartas</Button>
+      <details className="group/faq mt-2">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
           <CircleHelp className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
           <span className="flex-1">Dúvidas frequentes</span>
@@ -53,18 +55,18 @@ function HomeReviewCarousel() {
     setActive(next);
   };
   if (!data?.count) return null;
-  return <section aria-label="Avaliações reais dos consulentes" className="mt-5 border-t border-border/60 pt-4">
+  return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-4 max-w-[400px] border-t border-border/60 pt-4">
     <p className="flex items-center justify-center gap-1.5 text-xs text-gold"><Star className="h-3 w-3 fill-gold" aria-hidden="true" />{data.average.toFixed(1).replace(".", ",")}/5 · {data.count} avaliações</p>
     {items.length > 0 && <>
-      <div ref={viewport} className="no-scrollbar mt-3 flex snap-x snap-mandatory overflow-x-auto" onScroll={event => {
+      <div ref={viewport} className="no-scrollbar mt-2.5 flex snap-x snap-mandatory overflow-x-auto" onScroll={event => {
         const el = event.currentTarget;
         if (el.clientWidth) setActive(Math.round(el.scrollLeft / el.clientWidth));
       }}>
-        {items.map((review, index) => <figure key={review.id} className="w-full min-w-0 shrink-0 snap-center rounded-xl bg-card px-4 py-3" aria-label={`Avaliação ${index + 1} de ${items.length}`}>
+        {items.map((review, index) => <figure key={review.id} className="w-full min-w-0 shrink-0 snap-center rounded-xl bg-card px-3.5 py-3" aria-label={`Avaliação ${index + 1} de ${items.length}`}>
           <div className="flex gap-0.5" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`h-3 w-3 ${n <= review.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} aria-hidden="true" />)}</div>
-          <blockquote className={`mt-2 break-words text-sm leading-relaxed text-muted-foreground ${expanded === review.id ? "" : "line-clamp-3"}`}>“{review.comment}”</blockquote>
+          <blockquote className={`mt-2 break-words text-[14px] leading-[1.45] tracking-normal text-muted-foreground ${expanded === review.id ? "" : "line-clamp-3"}`}>“{review.comment}”</blockquote>
           {(review.comment?.length ?? 0) > 140 && <Button variant="link" className="h-7 px-0 text-xs text-gold" aria-expanded={expanded === review.id} onClick={() => setExpanded(expanded === review.id ? null : review.id)}>{expanded === review.id ? "Ler menos" : "Ler mais"}</Button>}
-          <figcaption className="mt-2 text-xs text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
+          <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
         </figure>)}
       </div>
       {items.length > 1 && <div className="mt-1 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">

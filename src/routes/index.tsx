@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { HomeTrust, HomeProof } from "@/components/HomeTrust";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { HomePresentation } from "@/components/HomePresentation";
 import { useConversion } from "@/lib/use-conversion";
 import { getConversionContext, PENDING_UPGRADE_KEY } from "@/lib/conversion-tracking";
 import { Check, Copy, Menu, MessageCircle } from "lucide-react";
@@ -21,7 +21,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { createOrder, retryAutomaticPix, getOrderStatus, checkFreeReading, createFreeOrder } from "@/lib/orders.functions";
 import cardBackSrc from "@/assets/card-back.jpg";
-import heroSrc from "@/assets/caminho-das-cartas-hero.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,11 +28,9 @@ export const Route = createFileRoute("/")({
       { title: "Caminho das Cartas — Baralho Cigano online" },
       { name: "description", content: "Faça sua pergunta objetiva sobre amor, dinheiro, saúde ou espiritualidade e receba sua leitura de Baralho Cigano." },
       { property: "og:title", content: "Caminho das Cartas — Baralho Cigano online" },
-      { property: "og:description", content: "Primeira tiragem de 3 cartas grátis. Faça sua pergunta e receba uma interpretação personalizada do Baralho Cigano." },
+      { property: "og:description", content: "Faça sua pergunta e receba uma interpretação personalizada por IA do Baralho Cigano." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: "https://caminhodascartas.lovable.app/__l5e/assets-v1/5d79658c-3851-488d-b2b6-126ea53c114b/caminho-das-cartas-share-v2.jpg" },
-      { name: "twitter:image", content: "https://caminhodascartas.lovable.app/__l5e/assets-v1/5d79658c-3851-488d-b2b6-126ea53c114b/caminho-das-cartas-share-v2.jpg" },
     ],
   }),
   component: Index,
@@ -359,7 +356,6 @@ function Index() {
   if (p && !qOk) missing.push(`Escrever sua pergunta (mínimo ${MIN_Q} caracteres)`);
   if (p && picked.length < p.count) missing.push(`Escolher mais ${p.count - picked.length} carta(s)`);
   const ready = !!p && missing.length === 0;
-  const primaryAction = freePending ? "Verificando disponibilidade…" : freeEligible ? "Experimentar gratuitamente" : "Conhecer planos e valores";
 
   const goStep = (s: number) => { setStep(s); };
   // Home starts with the topic (connection first); the plan is preselected and shown with its price before the cards.
@@ -385,7 +381,7 @@ function Index() {
 
   return (
     <div className="mystic min-h-screen">
-    <main className="mx-auto min-h-screen max-w-xl px-5 pb-20">
+    <main className={`mx-auto min-h-screen max-w-xl ${step === 0 ? "px-4 pb-6" : "px-5 pb-20"}`}>
       {step > 0 && (
         <div className="flex items-center gap-3 pt-5">
           <button onClick={() => goStep(step - 1)} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 bg-card text-gold text-xl">‹</button>
@@ -395,36 +391,16 @@ function Index() {
       )}
 
       {step === 0 && (<>
-      <header className="mb-10 pt-12 text-center">
-        <h1 className="sr-only">Caminho das Cartas — Baralho Cigano</h1>
-        <img src={heroSrc} alt="Caminho das Cartas" width={1200} height={564} fetchPriority="high"
-          className="-mx-5 block w-[calc(100%+2.5rem)] max-w-none [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_80%,transparent)]" />
-        <div aria-hidden="true" className="gold-rule mx-auto mt-1 w-44" />
-        <p className="mt-1 text-xs uppercase tracking-[0.3em] text-gold/80">Baralho Cigano tradicional</p>
-        <p className="mx-auto mt-5 max-w-sm font-display text-[1.7rem] font-semibold leading-tight text-gold">{freePending ? "Uma pergunta. Uma leitura feita para você." : freeEligible ? "Sua primeira tiragem de 3 cartas é por nossa conta." : "Continue seu caminho com uma nova leitura."}</p>
-        <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-foreground/85">{freeEligible ? "Faça sua pergunta e escolha 3 cartas. Sua primeira leitura é gratuita, online e sem cadastro." : "Escolha seu assunto, faça uma pergunta e receba uma interpretação personalizada do Baralho Cigano."}</p>
-        <Button size="lg" className="gold-button mt-6 h-14 w-full rounded-xl text-lg" disabled={freePending} onClick={() => startWith(null, freeEligible ? "essencial" : undefined)}>
-          {primaryAction}
-        </Button>
-        <p className="mt-3 text-xs tracking-wide text-muted-foreground">100% online · Consulta privada · Sem cadastro</p>
-        <HomeProof />
-        {free?.enabled && free.reason === "device_already_used" && (
-          <p className="mt-2 text-xs text-muted-foreground">Você já aproveitou sua primeira consulta de cortesia neste aparelho.</p>
-        )}
-        {free?.reason === "unavailable" && <p className="mt-2 text-xs text-muted-foreground">Não foi possível verificar sua cortesia neste momento. Os planos pagos continuam disponíveis.</p>}
-        {free?.enabled && free.reason === "network_limit" && (
-          <p className="mt-2 text-xs text-muted-foreground">O limite de consultas gratuitas desta rede foi atingido temporariamente. Você pode tentar novamente mais tarde ou conhecer nossos planos.</p>
-        )}
-      </header>
-
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+        <p className="min-w-0 truncate font-display text-xl font-semibold text-gold">Caminho das Cartas</p>
       <Sheet>
         <SheetTrigger asChild>
-          <button aria-label="Abrir menu" className="fixed right-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 bg-card/90 text-gold backdrop-blur">
+          <Button variant="ghost" size="icon" aria-label="Abrir menu" className="relative h-10 w-10 shrink-0 text-gold">
             <Menu className="h-5 w-5" />
             {myReadings.length > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-gold" />}
-          </button>
+          </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="mystic w-[85vw] max-w-sm border-gold/40 bg-background">
+        <SheetContent side="right" className="mystic w-[85vw] max-w-sm overflow-y-auto border-gold/40 bg-background">
           <SheetHeader>
             <SheetTitle className="font-display text-2xl text-gold">Caminho das Cartas</SheetTitle>
           </SheetHeader>
@@ -440,6 +416,9 @@ function Index() {
             ))}
           </div>
           <div className="gold-rule my-6" />
+          <SheetClose asChild><Button variant="outline" className="mb-3 w-full text-gold" disabled={freePending} onClick={() => startWith(null, freeEligible ? "essencial" : undefined)}>{freeEligible ? "Experimentar gratuitamente" : "Conhecer planos e valores"}</Button></SheetClose>
+          <p className="mb-2 text-sm text-muted-foreground">Assuntos da consulta</p>
+          <div className="mb-4 space-y-1">{CATEGORIES.map(c => <SheetClose asChild key={c}><Button variant="ghost" className="h-auto min-h-10 w-full justify-start whitespace-normal text-left text-sm text-muted-foreground" disabled={freePending} onClick={() => startWith(c)}>{c}</Button></SheetClose>)}</div>
           <Button asChild variant="ghost" className="mb-3 w-full justify-start text-gold">
             <Link to="/mensagem-do-dia">✦ Mensagem do Dia</Link>
           </Button>
@@ -447,24 +426,8 @@ function Index() {
         </SheetContent>
       </Sheet>
 
-      <section className="text-center">
-        <h2 className="font-display text-xl text-gold">Ou escolha o assunto que pede luz hoje</h2>
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          {CATEGORIES.map((c, i) => (
-            <button key={c} type="button" disabled={freePending} onClick={() => startWith(c)}
-              className={`flex min-h-[3.25rem] items-center justify-center rounded-xl border border-gold/25 bg-gold/[0.04] px-3 py-2 text-sm font-medium leading-tight text-gold/90 backdrop-blur-sm  hover:border-gold/50 active:bg-gold/20 ${i === CATEGORIES.length - 1 && CATEGORIES.length % 2 === 1 ? "col-span-2" : ""}`}>
-              {c}
-            </button>
-          ))}
-        </div>
-      </section>
-      <div className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span>🔒 Consulta privada</span><span>✦ Sem cadastro</span><span>⚡ Leitura online</span>
-      </div>
-      <Button size="lg" className="gold-button mt-6 h-14 w-full rounded-xl text-lg" disabled={freePending} onClick={() => startWith(null)}>
-        {freePending ? "Verificando disponibilidade…" : "✦ Abrir minha mesa de cartas"}
-      </Button>
-      <HomeTrust />
+      </header>
+      <HomePresentation disabled={freePending} onConsult={() => startWith(null, plan && !isFreePlan(plan) ? plan : freeEligible ? "profunda" : "essencial")} />
       </>)}
 
       {p && step === 1 && (
@@ -519,6 +482,9 @@ function Index() {
               );
             })}
           </div>
+          {free?.enabled && free.reason === "device_already_used" && <p className="mt-3 text-xs text-muted-foreground">Você já aproveitou sua primeira consulta de cortesia neste aparelho.</p>}
+          {free?.reason === "unavailable" && <p className="mt-3 text-xs text-muted-foreground">Não foi possível verificar sua cortesia neste momento. Os planos pagos continuam disponíveis.</p>}
+          {free?.enabled && free.reason === "network_limit" && <p className="mt-3 text-xs text-muted-foreground">O limite de consultas gratuitas desta rede foi atingido temporariamente. Você pode tentar novamente mais tarde ou conhecer nossos planos.</p>}
           <Button id="escolher-cartas" size="lg" className="gold-button mt-8 h-14 w-full scroll-mb-6 rounded-xl text-lg"
             onClick={() => (qOk ? goStep(2) : document.getElementById("pergunta")?.focus())}>
             {qOk ? "Escolher minhas cartas" : !category ? "Escolha um assunto para continuar" : "Escreva sua pergunta para continuar"}
@@ -676,12 +642,13 @@ function Index() {
           </div>
         </DialogContent>
       </Dialog>
-      <footer className="mt-24 space-y-2 border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
+      <footer className={`${step === 0 ? "mt-5 pt-4" : "mt-24 pt-6"} space-y-2 border-t border-border/60 text-center text-xs text-muted-foreground`}>
         <p>Tiragens para reflexão e autoconhecimento. Não substituem orientação médica, jurídica ou financeira.</p>
         <p>© {new Date().getFullYear()} Caminho das Cartas · Todos os direitos reservados.</p>
+        {step === 0 && <a href={helpLink("planos")} target="_blank" rel="noreferrer" className="mr-3 inline-block text-gold underline underline-offset-4">Suporte pelo WhatsApp</a>}
         <a href="/admin" className="inline-block text-muted-foreground/60 hover:underline">Acesso administrativo</a>
       </footer>
-      <HelpButton screen={token ? "pagamento" : step === 0 ? "planos" : step === 1 ? "pergunta" : "cartas"} orderCode={orderCode || undefined} />
+      {step > 0 && <HelpButton screen={token ? "pagamento" : step === 0 ? "planos" : step === 1 ? "pergunta" : "cartas"} orderCode={orderCode || undefined} />}
     </main>
     </div>
   );

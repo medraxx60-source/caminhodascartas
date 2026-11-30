@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import { listPublicReviews } from "@/lib/reviews.functions";
 import { ReviewRotation } from "@/components/ReviewRotation";
 
-const FAQ = [
+export const FAQ = [
   ["Como a leitura é feita?", "Você escolhe as cartas com a sua intenção. A interpretação é escrita por uma inteligência artificial treinada nos significados tradicionais do Baralho Cigano e nas combinações entre as cartas, seguindo o nosso jeito acolhedor de aconselhar."],
   ["Minha pergunta fica em sigilo?", "Sim. Não pedimos nome, e-mail nem cadastro. Sua pergunta nunca aparece para outras pessoas, e a leitura só abre pelo seu link pessoal."],
   ["Quanto tempo demora?", "A interpretação começa após a escolha das cartas (ou confirmação do Pix, nas consultas pagas). O tempo varia conforme a conexão e o processamento. Se houver demora, seu pedido fica salvo e você não precisa pagar novamente."],

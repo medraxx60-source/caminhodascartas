@@ -19,3 +19,4 @@
 - Free-flow progress (plan, question, cards, step) is kept only in sessionStorage via `src/lib/free-progress.ts` (1h TTL, cleared on order/restart), never in the URL; it never decides eligibility. Why: survives reloads without leaking between tabs/users.
 - Daily Message uses a Brazil-time seeded selection and public local editorial content only; its flip CSS is scoped to `.daily-message`, with no reading/server/storage dependencies. Why: social-video reveals must not create orders, consume eligibility, or change the main experience.
 - Admin paid-reading counter uses the display-only cutoff in paid-counter.ts; historical revenue and order records are not reset. Why: restarting the counter must never erase readings or financial history.
+- Home presentation is isolated in HomePresentation and its scoped stylesheet; reuse the existing wizard callbacks, published reviews and FAQ source. Why: presentation changes must not change checkout or other routes.

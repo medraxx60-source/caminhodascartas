@@ -654,9 +654,8 @@ function Index() {
         </DialogContent>
       </Dialog>
       {step === 0 ? (
-        <footer className="mt-2 text-center text-xs text-muted-foreground">
-          <a href={helpLink("planos")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm text-gold"><MessageCircle className="h-4 w-4" aria-hidden="true" />Suporte pelo WhatsApp</a>
-          <div className="mt-3 space-y-2">
+        <footer className="mx-auto mt-4 max-w-[400px] text-center text-xs leading-relaxed text-muted-foreground">
+          <div className="space-y-2">
             <p>Tiragens para reflexão e autoconhecimento. Não substituem orientação médica, jurídica ou financeira.</p>
             <p>© {new Date().getFullYear()} Caminho das Cartas</p>
           </div>

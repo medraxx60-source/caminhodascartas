@@ -11,7 +11,7 @@ import "./home-presentation.css";
 export function HomePresentation({ onConsult, disabled }: { onConsult: () => void; disabled: boolean }) {
   return <div className="home-presentation">
     <img src={heroSrc} alt="Caminho das Cartas" width={1200} height={564} fetchPriority="high" className="home-hero" />
-    <section className="mx-auto max-w-[400px] pt-4 text-center">
+    <section className="home-intro relative mx-auto max-w-[400px] text-center">
       <h1 className="mx-auto max-w-[320px] font-display text-[28px] font-semibold leading-[1.12] tracking-normal text-gold [text-wrap:balance] sm:text-[30px]"><span className="block">O que as cartas revelam</span><span className="block">sobre você?</span></h1>
       <p className="mx-auto mt-3 max-w-[310px] text-[14px] leading-[1.45] tracking-normal text-muted-foreground [text-wrap:balance]">Faça sua pergunta e receba uma leitura personalizada do Baralho Cigano.</p>
       <div className="mt-4 space-y-1">
@@ -22,9 +22,8 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: () => voi
       <p className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs leading-snug tracking-normal text-muted-foreground"><LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />Privado · Sem cadastro · Online</p>
     </section>
     <HomeReviewCarousel />
-    <section className="mx-auto mt-4 max-w-[400px] border-t border-border/60 pt-4">
-      <Button className="home-cta h-12 w-full rounded-xl text-[15px] leading-tight tracking-normal" disabled={disabled} onClick={onConsult}>Consultar minhas cartas</Button>
-      <details className="group/faq mt-2">
+    <section className="mx-auto mt-4 max-w-[400px]">
+      <details className="group/faq">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
           <CircleHelp className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
           <span className="flex-1">Dúvidas frequentes</span>
@@ -55,7 +54,7 @@ function HomeReviewCarousel() {
     setActive(next);
   };
   if (!data?.count) return null;
-  return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-4 max-w-[400px] border-t border-border/60 pt-4">
+  return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-6 max-w-[400px]">
     <p className="flex items-center justify-center gap-1.5 text-xs text-gold"><Star className="h-3 w-3 fill-gold" aria-hidden="true" />{data.average.toFixed(1).replace(".", ",")}/5 · {data.count} avaliações</p>
     {items.length > 0 && <>
       <div ref={viewport} className="no-scrollbar mt-2.5 flex snap-x snap-mandatory overflow-x-auto" onScroll={event => {

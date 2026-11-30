@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, Star } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, MessageCircle, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FAQ } from "@/components/HomeTrust";
+import { helpLink } from "@/components/HelpButton";
 import { listPublicReviews } from "@/lib/reviews.functions";
 import { PLANS, formatBRL } from "@/lib/lenormand";
 import heroSrc from "@/assets/caminho-das-cartas-hero.jpg";
@@ -22,9 +23,9 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: () => voi
       <p className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs leading-snug tracking-normal text-muted-foreground"><LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />Privado · Sem cadastro · Online</p>
     </section>
     <HomeReviewCarousel />
-    <section className="mx-auto mt-4 max-w-[400px]">
+    <section aria-label="Ajuda e suporte" className="mx-auto mt-3 max-w-[400px] space-y-1 rounded-xl bg-card/50 px-3 py-2">
       <details className="group/faq">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
           <CircleHelp className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
           <span className="flex-1">Dúvidas frequentes</span>
           <ChevronDown className="h-4 w-4 shrink-0 text-gold transition-transform group-open/faq:rotate-180" aria-hidden="true" />
@@ -36,6 +37,11 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: () => voi
           </details>)}
         </div>
       </details>
+      <a href={helpLink("planos")} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-3 rounded-md text-sm text-muted-foreground hover:text-gold">
+        <MessageCircle className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+        <span className="flex-1">Suporte pelo WhatsApp</span>
+        <ArrowUpRight className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+      </a>
     </section>
   </div>;
 }
@@ -68,10 +74,10 @@ function HomeReviewCarousel() {
           <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
         </figure>)}
       </div>
-      {items.length > 1 && <div className="mt-1 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-gold" aria-label="Avaliação anterior" disabled={active === 0} onClick={() => move(active - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-        <div className="flex min-w-0 flex-wrap justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-6 w-6" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-gold" aria-label="Próxima avaliação" disabled={active >= items.length - 1} onClick={() => move(active + 1)}><ChevronRight className="h-4 w-4" /></Button>
+      {items.length > 1 && <div className="mt-1 flex items-center justify-center gap-1">
+        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Avaliação anterior" disabled={active === 0} onClick={() => move(active - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+        <div className="flex min-w-0 flex-wrap items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-8 w-6 shrink-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
+        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Próxima avaliação" disabled={active >= items.length - 1} onClick={() => move(active + 1)}><ChevronRight className="h-4 w-4" /></Button>
       </div>}
     </>}
   </section>;

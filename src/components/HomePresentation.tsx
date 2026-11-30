@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, MessageCircle, Pause, Play, Star } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, MessageCircle, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FAQ } from "@/components/HomeTrust";
 import { helpLink } from "@/components/HelpButton";
@@ -52,7 +52,6 @@ function HomeReviewCarousel() {
   const count = items.length;
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [motion, setMotion] = useState<{ from: number; to: number; direction: number; progress: number } | null>(null);
@@ -111,12 +110,12 @@ function HomeReviewCarousel() {
   };
 
   useEffect(() => {
-    if (!playing || count < 2 || expanded || motion || interacting) return;
+    if (count < 2 || expanded || motion || interacting) return;
     const timer = window.setTimeout(() => {
       move(active + 1, 1);
     }, 5500);
     return () => window.clearTimeout(timer);
-  }, [playing, reducedMotion, count, expanded, motion, interacting, active]);
+  }, [reducedMotion, count, expanded, motion, interacting, active]);
 
   if (!data?.count) return null;
   return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-6 max-w-[400px]">
@@ -164,7 +163,6 @@ function HomeReviewCarousel() {
         <Button variant="ghost" size="icon" className="h-11 w-8 shrink-0 justify-end p-0 pr-1 text-gold" aria-label="Avaliação anterior" onClick={() => move(active - 1, -1)}><ChevronLeft className="h-4 w-4" /></Button>
         <div className="flex items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-11 w-5 shrink-0 p-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i, i > active ? 1 : -1)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
         <Button variant="ghost" size="icon" className="h-11 w-8 shrink-0 justify-start p-0 pl-1 text-gold" aria-label="Próxima avaliação" onClick={() => move(active + 1, 1)}><ChevronRight className="h-4 w-4" /></Button>
-        <Button variant="ghost" size="icon" className="absolute right-0 h-11 w-9 text-gold/75" aria-label={playing ? "Pausar avaliações automáticas" : "Retomar avaliações automáticas"} onClick={() => setPlaying(value => !value)}>{playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</Button>
       </div>}
     </>}
   </section>;

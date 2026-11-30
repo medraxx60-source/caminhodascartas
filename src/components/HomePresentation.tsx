@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, MessageCircle, Star } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, MessageCircle, Pause, Play, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FAQ } from "@/components/HomeTrust";
 import { helpLink } from "@/components/HelpButton";
@@ -51,21 +51,46 @@ function HomeReviewCarousel() {
   const viewport = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const items = data?.items.filter(r => !!r.comment?.trim()) ?? [];
+  const [playing, setPlaying] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const items = (data?.items.filter(r => !!r.comment?.trim()) ?? []).slice(0, 3);
+  const count = items.length;
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setReducedMotion(media.matches);
+      if (media.matches) setPlaying(false);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    if (!playing || reducedMotion || count < 2 || expanded) return;
+    const timer = window.setInterval(() => {
+      const el = viewport.current;
+      if (!el || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight || !el.clientWidth) return;
+      const current = Math.round(el.scrollLeft / el.clientWidth);
+      el.scrollTo({ left: ((current + 1) % count) * el.clientWidth, behavior: "smooth" });
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [playing, reducedMotion, count, expanded]);
   const move = (index: number) => {
     const el = viewport.current;
-    if (!el) return;
-    const next = Math.max(0, Math.min(items.length - 1, index));
-    el.scrollTo({ left: next * el.clientWidth, behavior: "auto" });
-    setActive(next);
+    if (!el || !count) return;
+    setPlaying(false);
+    const next = (index + count) % count;
+    el.scrollTo({ left: next * el.clientWidth, behavior: reducedMotion ? "auto" : "smooth" });
   };
   if (!data?.count) return null;
   return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-6 max-w-[400px]">
     <p className="flex items-center justify-center gap-1.5 text-xs text-gold"><Star className="h-3 w-3 fill-gold" aria-hidden="true" />{data.average.toFixed(1).replace(".", ",")}/5 · {data.count} avaliações</p>
     {items.length > 0 && <>
-      <div ref={viewport} className="no-scrollbar mt-2.5 flex snap-x snap-mandatory overflow-x-auto" onScroll={event => {
+      <div ref={viewport} className="no-scrollbar mt-2.5 flex snap-x snap-mandatory overflow-x-auto" onPointerDown={() => setPlaying(false)} onFocusCapture={() => setPlaying(false)} onScroll={event => {
         const el = event.currentTarget;
-        if (el.clientWidth) setActive(Math.round(el.scrollLeft / el.clientWidth));
+        if (el.clientWidth) setActive(Math.max(0, Math.min(count - 1, Math.round(el.scrollLeft / el.clientWidth))));
       }}>
         {items.map((review, index) => <figure key={review.id} className="w-full min-w-0 shrink-0 snap-center rounded-xl bg-card px-3.5 py-3" aria-label={`Avaliação ${index + 1} de ${items.length}`}>
           <div className="flex gap-0.5" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`h-3 w-3 ${n <= review.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} aria-hidden="true" />)}</div>
@@ -74,10 +99,11 @@ function HomeReviewCarousel() {
           <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
         </figure>)}
       </div>
-      {items.length > 1 && <div className="mt-1 flex items-center justify-center gap-1">
-        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Avaliação anterior" disabled={active === 0} onClick={() => move(active - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-        <div className="flex min-w-0 flex-wrap items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-8 w-6 shrink-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
-        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Próxima avaliação" disabled={active >= items.length - 1} onClick={() => move(active + 1)}><ChevronRight className="h-4 w-4" /></Button>
+      {items.length > 1 && <div className="mt-1 flex items-center justify-center gap-0">
+        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Avaliação anterior" onClick={() => move(active - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+        <div className="flex min-w-0 flex-wrap items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-11 w-6 shrink-0 p-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
+        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-gold" aria-label="Próxima avaliação" onClick={() => move(active + 1)}><ChevronRight className="h-4 w-4" /></Button>
+        {!reducedMotion && <Button variant="ghost" size="icon" className="h-11 w-9 shrink-0 text-gold/75" aria-label={playing ? "Pausar avaliações automáticas" : "Retomar avaliações automáticas"} onClick={() => setPlaying(value => !value)}>{playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</Button>}
       </div>}
     </>}
   </section>;

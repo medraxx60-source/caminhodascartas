@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Layers, LockKeyhole, MessageCircle, Sparkles, Star } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FAQ } from "@/components/HomeTrust";
 import { listPublicReviews } from "@/lib/reviews.functions";
@@ -20,19 +20,21 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: () => voi
       <p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="h-3 w-3 shrink-0" aria-hidden="true" />Privado · Sem cadastro · Online</p>
     </section>
     <HomeReviewCarousel />
-    <section className="mt-5 border-t border-border/60 pt-4 text-center">
-      <h2 className="font-display text-2xl font-semibold text-gold">Como funciona?</h2>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {[{ Icon: MessageCircle, label: "Faça sua pergunta" }, { Icon: Layers, label: "Escolha suas cartas" }, { Icon: Sparkles, label: "Receba sua leitura" }].map(({ Icon, label }) => <div key={label} className="min-w-0"><Icon className="mx-auto mb-2 h-6 w-6 text-gold" strokeWidth={1.25} aria-hidden="true" /><p className="mx-auto max-w-24 text-xs leading-snug text-muted-foreground">{label}</p></div>)}
-      </div>
-      <p className="mt-4 text-xs text-muted-foreground">Interpretação personalizada por IA.</p>
-    </section>
     <section className="mt-5 border-t border-border/60 pt-4">
-      <h2 className="mb-2 text-center font-display text-2xl font-semibold text-gold">Perguntas frequentes</h2>
-      {FAQ.map(([question, answer]) => <details key={question} className="group border-b border-border/50 py-3">
-        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm text-muted-foreground"><span className="min-w-0">{question}</span><span className="shrink-0 text-lg text-gold group-open:hidden" aria-hidden="true">+</span><span className="hidden shrink-0 text-lg text-gold group-open:inline" aria-hidden="true">−</span></summary>
-        <p className="pt-3 text-sm leading-relaxed text-muted-foreground">{answer}</p>
-      </details>)}
+      <Button className="home-cta h-12 w-full rounded-xl text-base" disabled={disabled} onClick={onConsult}>Consultar minhas cartas</Button>
+      <details className="mt-3 group/faq">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+          <CircleHelp className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+          <span className="flex-1">Dúvidas frequentes</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-gold transition-transform group-open/faq:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="space-y-2 pb-2">
+          {FAQ.map(([question, answer]) => <details key={question} className="group rounded-lg border border-border/60 px-3 py-2">
+            <summary className="grid min-h-8 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden"><span className="min-w-0">{question}</span><span className="shrink-0 text-lg text-gold group-open:hidden" aria-hidden="true">+</span><span className="hidden shrink-0 text-lg text-gold group-open:inline" aria-hidden="true">−</span></summary>
+            <p className="pb-2 pt-2 text-sm leading-relaxed text-muted-foreground">{answer}</p>
+          </details>)}
+        </div>
+      </details>
     </section>
   </div>;
 }

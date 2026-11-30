@@ -124,7 +124,7 @@ function HomeReviewCarousel() {
   return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-6 max-w-[400px]">
     <p className="flex items-center justify-center gap-1.5 text-xs text-gold"><Star className="h-3 w-3 fill-gold" aria-hidden="true" />{data.average.toFixed(1).replace(".", ",")}/5 · {data.count} avaliações</p>
     {count > 0 && <>
-      <div className="home-review-viewport mt-2.5 overflow-hidden"
+      <div className="home-review-viewport relative mt-2.5 w-full min-w-0 overflow-hidden" style={{ width: "100%", overflow: "hidden", touchAction: "pan-y pinch-zoom" }}
         onTouchStart={event => {
           const finger = event.touches[0];
           if (!finger) return;
@@ -142,16 +142,18 @@ function HomeReviewCarousel() {
           const dy = finger.clientY - start.y;
           if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) move(position + (dx < 0 ? 1 : -1));
         }}>
-        <div className={`home-review-track ${animate ? "is-moving" : ""}`}
-          style={{ transform: `translate3d(-${(count > 1 ? position : 0) * 100}%, 0, 0)` }}
+        <div ref={node => {
+            node?.style.setProperty("transition", animate && !reducedMotion ? "transform 460ms cubic-bezier(.22,.61,.36,1)" : "none", "important");
+          }} className={`home-review-track flex w-full min-w-0 items-stretch ${animate ? "is-moving" : ""}`}
+          style={{ display: "flex", flexDirection: "row", width: "100%", minWidth: 0, alignItems: "stretch", transform: `translate3d(${-(count > 1 ? position : 0) * 100}%, 0, 0)` }}
           onTransitionEnd={event => {
             if (event.target === event.currentTarget && event.propertyName === "transform") finish();
           }}>
           {slides.map((review, index) => {
             const clone = count > 1 && (index === 0 || index === count + 1);
             const visible = !clone && index === (count > 1 ? active + 1 : 0);
-            return <div key={`${review.id}-${index}`} className="home-review-slide" aria-hidden={!visible}>
-              <figure className="h-full rounded-xl bg-card px-3.5 py-3" aria-label={`Avaliação ${count > 1 ? ((index - 1 + count) % count) + 1 : 1} de ${count}`}>
+            return <div key={`${review.id}-${index}`} className="home-review-slide w-full min-w-0 shrink-0 basis-full px-1" style={{ flex: "0 0 100%", width: "100%", minWidth: 0, boxSizing: "border-box", paddingInline: 4 }} aria-hidden={!visible}>
+              <figure className="h-full rounded-xl bg-card px-3.5 py-3" style={{ margin: 0, height: "100%", boxSizing: "border-box" }} aria-label={`Avaliação ${count > 1 ? ((index - 1 + count) % count) + 1 : 1} de ${count}`}>
                 <div className="flex gap-0.5" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`h-3 w-3 ${n <= review.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} aria-hidden="true" />)}</div>
                 <blockquote className={`mt-2 break-words text-[14px] leading-[1.45] tracking-normal text-muted-foreground ${expanded === review.id ? "" : "line-clamp-3"}`}>“{review.comment}”</blockquote>
                 {(review.comment?.length ?? 0) > 140 && <Button variant="link" tabIndex={visible ? 0 : -1} className="h-7 px-0 text-xs text-gold" aria-expanded={expanded === review.id} onClick={() => setExpanded(expanded === review.id ? null : review.id)}>{expanded === review.id ? "Ler menos" : "Ler mais"}</Button>}

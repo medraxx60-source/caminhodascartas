@@ -398,7 +398,7 @@ function Index() {
 
   return (
     <div className="mystic min-h-screen">
-    <main className={`mx-auto min-h-screen max-w-xl ${step === 0 ? "px-4 pb-6" : "px-5 pb-20"}`}>
+    <main className={`mx-auto min-h-screen max-w-xl ${step === 0 ? "relative px-4 pb-6" : "px-5 pb-20"}`}>
       {step === 1 && (
         <div className="pt-5">
           <div className="flex items-center gap-3">
@@ -420,11 +420,10 @@ function Index() {
       )}
 
       {step === 0 && (<>
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
-        <p className="min-w-0 truncate font-display text-xl font-semibold text-gold">Caminho das Cartas</p>
+      <header className="absolute right-3 top-2 z-20">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Abrir menu" className="relative h-10 w-10 shrink-0 text-gold">
+          <Button variant="ghost" size="icon" aria-label="Abrir menu" className="relative h-10 w-10 shrink-0 rounded-full bg-background/70 text-gold hover:bg-background">
             <Menu className="h-5 w-5" />
             {myReadings.length > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-gold" />}
           </Button>
@@ -657,7 +656,7 @@ function Index() {
       {step === 0 ? (
         <footer className="mt-2 text-center text-xs text-muted-foreground">
           <a href={helpLink("planos")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 text-sm text-gold"><MessageCircle className="h-4 w-4" aria-hidden="true" />Suporte pelo WhatsApp</a>
-          <div className="mt-3 space-y-2 border-t border-border/60 pt-4">
+          <div className="mt-3 space-y-2">
             <p>Tiragens para reflexão e autoconhecimento. Não substituem orientação médica, jurídica ou financeira.</p>
             <p>© {new Date().getFullYear()} Caminho das Cartas</p>
           </div>

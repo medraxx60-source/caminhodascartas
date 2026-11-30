@@ -526,14 +526,14 @@ function Index() {
       )}
 
       {p && step === 2 && ritualDone && (
-        <section className="mt-6">
-          <div className="text-center">
-            <h2 className="font-display text-3xl font-semibold text-foreground">Escolha {p.count} cartas</h2>
-            {lockedPicks === 0 && !token && <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">Respire fundo e mentalize sua pergunta.</p>}
+        <section className="mt-7">
+          <div className="mx-auto max-w-[300px] text-center">
+            <h2 className="font-display text-3xl font-semibold leading-tight tracking-normal text-foreground">Escolha {p.count} cartas</h2>
+            {lockedPicks === 0 && !token && <p className="mx-auto mt-3 max-w-[280px] text-sm leading-snug tracking-normal text-muted-foreground [text-wrap:balance]">Respire fundo e mentalize sua pergunta.</p>}
             {lockedPicks > 0 ? (
-              <p className="mx-auto mt-2 max-w-xs text-base text-foreground/90">Suas {lockedPicks} cartas da leitura anterior continuam na mesa ✦ Escolha mais {p.count - lockedPicks} para aprofundar.</p>
+              <p className="mx-auto mt-3 max-w-[280px] text-sm leading-relaxed tracking-normal text-foreground/90 [text-wrap:balance]">Suas {lockedPicks} cartas da leitura anterior continuam na mesa ✦ Escolha mais {p.count - lockedPicks} para aprofundar.</p>
             ) : (
-              <p className="mx-auto mt-2 max-w-xs text-muted-foreground">Deslize para os lados e toque na carta do centro ✦</p>
+              <p className="mx-auto mt-3.5 max-w-[280px] text-sm font-medium leading-[1.4] tracking-normal text-gold"><span className="block">Deslize para os lados</span>{" "}<span className="block">e toque na carta do centro ✦</span></p>
             )}
           </div>
           <CardCarousel deck={deck} picked={picked} onPick={toggle} />
@@ -703,7 +703,7 @@ function CardCarousel({ deck, picked, onPick }: { deck: number[]; picked: number
     return x;
   };
   return (
-    <div className="mt-6 select-none">
+    <div className="mt-1 select-none">
       <div
         className="relative mx-auto h-[400px] w-full touch-none overscroll-contain overflow-hidden"
         onTouchStart={(e) => { setHint(false); setStartX(e.touches[0]!.clientX); setDrag(0); }}
@@ -761,7 +761,7 @@ function CardCarousel({ deck, picked, onPick }: { deck: number[]; picked: number
           </span>
         </div>
       </div>
-      <div className="mt-3 mb-5 flex justify-center gap-6 text-sm text-gold">
+      <div className="mt-1 mb-3.5 flex justify-center gap-6 text-sm leading-snug tracking-normal text-gold">
         <button onClick={() => { setHint(false); go(-1); }} aria-label="Carta anterior">‹ anterior</button>
         <button onClick={() => { setHint(false); go(1); }} aria-label="Próxima carta">próxima ›</button>
       </div>

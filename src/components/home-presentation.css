@@ -1,26 +1,14 @@
 .home-presentation { letter-spacing: 0; }
-.home-banner {
-  position: relative;
-  height: 140px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 80%, color-mix(in oklch, var(--gold) 13%, transparent), transparent 65%);
+/* Original full-bleed banner, restored: same source image, proportion and soft top/bottom fade. */
+.home-hero {
+  display: block;
+  width: calc(100% + 2rem);
+  max-width: none;
+  margin-inline: -1rem;
+  height: auto;
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 80%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 80%, transparent);
 }
-.home-fan {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  width: 70px;
-  height: 116px;
-  object-fit: cover;
-  border: 1px solid color-mix(in oklch, var(--gold) 60%, transparent);
-  border-radius: 6px;
-}
-.home-fan-left { transform: translateX(-100%) rotate(-16deg); bottom: 4px; }
-.home-fan-right { transform: translateX(0) rotate(16deg); bottom: 4px; }
-.home-fan-center { transform: translateX(-50%); z-index: 1; }
-.home-star { position: absolute; width: 14px; height: 14px; color: var(--gold); opacity: 0.5; }
-.home-star-left { left: 19%; top: 35px; }
-.home-star-right { right: 19%; top: 65px; width: 10px; height: 10px; }
 .home-presentation .home-cta {
   background: var(--secondary);
   color: var(--gold);

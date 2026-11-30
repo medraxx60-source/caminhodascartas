@@ -5,18 +5,12 @@ import { Button } from "@/components/ui/button";
 import { FAQ } from "@/components/HomeTrust";
 import { listPublicReviews } from "@/lib/reviews.functions";
 import { PLANS, formatBRL } from "@/lib/lenormand";
-import cardBack from "@/assets/card-back.jpg";
+import heroSrc from "@/assets/caminho-das-cartas-hero.jpg";
 import "./home-presentation.css";
 
 export function HomePresentation({ onConsult, disabled }: { onConsult: () => void; disabled: boolean }) {
   return <div className="home-presentation">
-    <div className="home-banner" aria-hidden="true">
-      <Sparkles className="home-star home-star-left" />
-      <Sparkles className="home-star home-star-right" />
-      <img src={cardBack} alt="" className="home-fan home-fan-left" />
-      <img src={cardBack} alt="" className="home-fan home-fan-right" />
-      <img src={cardBack} alt="" className="home-fan home-fan-center" />
-    </div>
+    <img src={heroSrc} alt="Caminho das Cartas" width={1200} height={564} fetchPriority="high" className="home-hero" />
     <section className="pt-3 text-center">
       <h1 className="mx-auto max-w-[320px] font-display text-[26px] font-semibold leading-[1.05] text-gold sm:max-w-sm sm:text-3xl">O que as cartas revelam sobre você?</h1>
       <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">Faça sua pergunta e receba uma leitura personalizada do Baralho Cigano.</p>

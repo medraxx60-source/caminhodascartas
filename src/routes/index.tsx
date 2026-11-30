@@ -133,7 +133,7 @@ function Index() {
       const d = parseProgress(sessionStorage.getItem(PROGRESS_KEY));
       if (!d) { sessionStorage.removeItem(PROGRESS_KEY); return; }
       setPlan(d.plan); if (d.category) setCategory(d.category as Category); setQuestion(d.question);
-      setPicked(d.picked); setRitualDone(d.ritualDone); setStep(d.step); setRestored(true);
+      setPicked(d.picked); setRitualDone(d.step === 2 || d.ritualDone); setStep(d.step); setRestored(true);
       if (d.step === 1 && d.category) setConsultStage(d.question.trim().length >= 10 ? "plan" : "question");
     } catch {}
   }, []);
@@ -362,6 +362,7 @@ function Index() {
 
   const goStep = (s: number) => {
     if (step === 2 && s === 1) setConsultStage("plan");
+    if (s === 2) setRitualDone(true);
     setStep(s);
   };
   const chooseSubject = (c: Category) => {
@@ -525,33 +526,11 @@ function Index() {
         </section>
       )}
 
-      {p && step === 2 && !ritualDone && (
-        <section className="flex min-h-[calc(100dvh-5rem)] flex-col justify-center py-4 text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-gold/50 text-4xl text-gold shadow-[0_0_40px_-10px] shadow-gold">☾</div>
-          <p className="mt-6 text-xs uppercase tracking-[0.3em] text-gold">✦ Momento de conexão ✦</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold text-foreground">Antes de abrir suas cartas…</h2>
-          <div className="gold-rule mx-auto mt-4 w-32" />
-          <div className="mt-6 space-y-3 text-lg leading-relaxed text-foreground/90">
-            <p>Respire fundo e acalme seus pensamentos.</p>
-            <p>Mentalize com fé a pergunta que trouxe você até aqui.</p>
-          </div>
-          {question.trim() && (
-            <div className="mt-6 rounded-2xl border border-gold/50 bg-card/70 p-6 shadow-[0_0_40px_-15px] shadow-gold">
-              <p className="text-xs uppercase tracking-[0.25em] text-gold">Sua pergunta</p>
-              <p className="mt-2 font-display text-2xl italic text-foreground">“{question.trim()}”</p>
-            </div>
-          )}
-          <p className="mt-5 text-sm text-muted-foreground">Não tenha pressa. Quando sentir, abra suas cartas.</p>
-          <Button size="lg" className="gold-button mt-8 h-14 w-full rounded-xl text-lg" onClick={() => { setRitualDone(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-            Estou pronto(a), abrir minhas cartas
-          </Button>
-        </section>
-      )}
-
       {p && step === 2 && ritualDone && (
         <section className="mt-6">
           <div className="text-center">
             <h2 className="font-display text-3xl font-semibold text-foreground">Escolha {p.count} cartas</h2>
+            {lockedPicks === 0 && !token && <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">Respire fundo e mentalize sua pergunta.</p>}
             {lockedPicks > 0 ? (
               <p className="mx-auto mt-2 max-w-xs text-base text-foreground/90">Suas {lockedPicks} cartas da leitura anterior continuam na mesa ✦ Escolha mais {p.count - lockedPicks} para aprofundar.</p>
             ) : (

@@ -44,68 +44,91 @@ async function openFreeEntry() {
   fireEvent.click(button);
 }
 
-describe("entradas da nova home sem alterar as regras", () => {
+const customQuestion = "Como posso melhorar minha comunicação com minha família?";
+const back = () => fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+const chooseSubject = (name = "Amor e relacionamentos") => fireEvent.click(screen.getByRole("button", { name }));
+function enterQuestion(value = customQuestion) {
+  fireEvent.change(screen.getByRole("textbox"), { target: { value } });
+  fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+}
+async function openPaidEntry() {
+  const cta = screen.getByRole("button", { name: "Consultar minhas cartas" });
+  await waitFor(() => expect(cta).toBeEnabled());
+  fireEvent.click(cta);
+}
+describe("três telas independentes sem alterar as regras", () => {
   for (const eligible of [true, false]) {
-    it(`CTA inicia um plano pago sem criar pedido (elegível: ${eligible})`, async () => {
+    it(`CTA inicia plano pago sem criar pedido (elegível: ${eligible})`, async () => {
       mocks.checkFree.mockResolvedValue({ enabled: true, eligible, reason: eligible ? "eligible" : "device_already_used" });
       render(<Home />);
-      const cta = screen.getByRole("button", { name: "Consultar minhas cartas" });
-      await waitFor(() => expect(cta).toBeEnabled());
-      fireEvent.click(cta);
-      expect(planButton(5)).toHaveAttribute("aria-pressed", "true");
-      fireEvent.click(screen.getByRole("button", { name: "Amor e relacionamentos" }));
+      await openPaidEntry();
+      expect(screen.getByRole("heading", { name: "Qual assunto deseja consultar?" })).toBeVisible();
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /5 cartas ·/ })).not.toBeInTheDocument();
+      chooseSubject();
       expect(screen.getByRole("textbox")).toHaveValue("");
+      expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: /5 cartas ·/ })).not.toBeInTheDocument();
+      enterQuestion();
+      expect(screen.getByRole("heading", { name: "Escolha sua consulta" })).toBeVisible();
+      expect(planButton(5)).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Escolher minhas cartas" }));
+      expect(screen.getByRole("heading", { name: "Antes de abrir suas cartas…" })).toBeVisible();
+      back();
+      expect(screen.getByRole("heading", { name: "Escolha sua consulta" })).toBeVisible();
       expect(mocks.createFree).not.toHaveBeenCalled();
       expect(mocks.createPaid).not.toHaveBeenCalled();
     });
   }
-
   for (const count of [5, 7]) {
-    it(`substitui o plano pago de ${count} cartas pelo gratuito após voltar à home, preservando pergunta própria`, async () => {
+    it(`restaura plano gratuito ao retornar à home preservando pergunta própria (plano anterior: ${count})`, async () => {
       render(<Home />);
       await openFreeEntry();
-      fireEvent.click(screen.getByRole("button", { name: "Amor e relacionamentos" }));
-      expect(screen.getByRole("textbox")).toHaveValue("");
-      const question = "Como posso melhorar minha comunicação com minha família?";
-      fireEvent.change(screen.getByRole("textbox"), { target: { value: question } });
+      chooseSubject();
+      enterQuestion();
       fireEvent.click(planButton(count));
       expect(planButton(count)).toHaveAttribute("aria-pressed", "true");
-      fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+      back();
+      expect(screen.getByRole("textbox")).toHaveValue(customQuestion);
+      back(); back();
       await openFreeEntry();
+      chooseSubject();
+      expect(screen.getByRole("textbox")).toHaveValue(customQuestion);
+      fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
       expect(planButton(3)).toHaveAttribute("aria-pressed", "true");
       expect(planButton(count)).toHaveAttribute("aria-pressed", "false");
-      expect(screen.getByRole("textbox")).toHaveValue(question);
       expect(mocks.createFree).not.toHaveBeenCalled();
       expect(mocks.createPaid).not.toHaveBeenCalled();
     });
   }
-
   it("mantém o plano pago anterior quando o visitante não é elegível", async () => {
     mocks.checkFree.mockResolvedValue({ enabled: true, eligible: false, reason: "device_already_used" });
     render(<Home />);
-    const cta = screen.getByRole("button", { name: "Consultar minhas cartas" });
-    await waitFor(() => expect(cta).toBeEnabled());
-    fireEvent.click(cta);
+    await openPaidEntry();
+    chooseSubject(); enterQuestion();
     fireEvent.click(planButton(7));
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    fireEvent.click(screen.getByRole("button", { name: "Consultar minhas cartas" }));
+    back(); back(); back();
+    await openPaidEntry();
+    chooseSubject();
+    expect(screen.getByRole("textbox")).toHaveValue(customQuestion);
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
     expect(planButton(7)).toHaveAttribute("aria-pressed", "true");
     expect(mocks.createFree).not.toHaveBeenCalled();
     expect(mocks.createPaid).not.toHaveBeenCalled();
   });
-
-  for (const entry of ["Trabalho e carreira"]) {
-    it(`preserva o plano anterior ao entrar por ${entry}`, async () => {
-      render(<Home />);
-      await openFreeEntry();
-      fireEvent.click(planButton(5));
-      fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-      fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
-      fireEvent.click(screen.getByRole("button", { name: entry }));
-      await waitFor(() => expect(planButton(5)).toHaveAttribute("aria-pressed", "true"));
-      if (entry === "Trabalho e carreira") expect(screen.getByRole("textbox")).toHaveValue("");
-      expect(mocks.createFree).not.toHaveBeenCalled();
-      expect(mocks.createPaid).not.toHaveBeenCalled();
-    });
-  }
+  it("preserva o plano anterior ao entrar pelo assunto no menu", async () => {
+    render(<Home />);
+    await openFreeEntry();
+    chooseSubject(); enterQuestion();
+    fireEvent.click(planButton(5));
+    back(); back(); back();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Trabalho e carreira" }));
+    expect(screen.getByRole("textbox")).toHaveValue(customQuestion);
+    fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(planButton(5)).toHaveAttribute("aria-pressed", "true");
+    expect(mocks.createFree).not.toHaveBeenCalled();
+    expect(mocks.createPaid).not.toHaveBeenCalled();
+  });
 });

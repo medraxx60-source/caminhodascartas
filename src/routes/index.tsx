@@ -31,6 +31,8 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Faça sua pergunta e receba uma interpretação personalizada por IA do Baralho Cigano." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: "https://caminhodascartas.lovable.app/__l5e/assets-v1/5d79658c-3851-488d-b2b6-126ea53c114b/caminho-das-cartas-share-v2.jpg" },
+      { name: "twitter:image", content: "https://caminhodascartas.lovable.app/__l5e/assets-v1/5d79658c-3851-488d-b2b6-126ea53c114b/caminho-das-cartas-share-v2.jpg" },
     ],
   }),
   component: Index,

@@ -400,7 +400,7 @@ function Index() {
 
   return (
     <div className="mystic min-h-screen">
-    <main className={`mx-auto min-h-screen max-w-xl ${step === 0 ? "relative px-4 pb-6" : "px-5 pb-20"}`}>
+    <main className={`mx-auto min-h-screen ${step === 0 ? "relative max-w-5xl px-4 pb-6" : "max-w-xl px-5 pb-20"}`}>
       {step === 1 && (
         <div className="pt-5">
           <div className="flex items-center gap-3">
@@ -422,7 +422,7 @@ function Index() {
       )}
 
       {step === 0 && (<>
-      <header className="absolute right-3 top-2 z-20">
+      <HomePresentation disabled={freePending} onConsult={(selectedPlan) => startWith(null, selectedPlan ?? (plan && !isFreePlan(plan) ? plan : freeEligible ? "profunda" : "essencial"))} menu={
       <Sheet>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" aria-label="Abrir menu" className="relative h-10 w-10 shrink-0 rounded-full bg-background/70 text-gold hover:bg-background">
@@ -456,8 +456,7 @@ function Index() {
         </SheetContent>
       </Sheet>
 
-      </header>
-      <HomePresentation disabled={freePending} onConsult={(selectedPlan) => startWith(null, selectedPlan ?? (plan && !isFreePlan(plan) ? plan : freeEligible ? "profunda" : "essencial"))} />
+      } />
       </>)}
 
       {p && step === 1 && consultStage === "subject" && (

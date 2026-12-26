@@ -12,3 +12,7 @@
 - [ ] Validar webhook duplamente autenticado, retentativas e isolamento de pedidos.
 - [ ] Ajustar contagem de Pix válido e testar checkout sem chamadas reais.
 - [ ] Documentar ativação bloqueada, credenciais e validação de sandbox pendentes; salvar commit sem publicar.
+# Refinamento Vinho Imperial & Ouro
+- [x] Unificar topo e identidade da home, preservando o banner original e os fluxos.
+- [x] Refinar planos, carrossel de avaliações reais e FAQ para celular.
+- [x] Verificar 360/390px e desktop, testes e compilação; salvar sem publicar.

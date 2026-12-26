@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, ChevronDown, LockKeyhole, MessageCircle, ShieldCheck, Star } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, LockKeyhole, MessageCircle, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { helpLink } from "@/components/HelpButton";
 import { listPublicReviews } from "@/lib/reviews.functions";
@@ -45,10 +46,19 @@ const faqItems = [
   },
 ];
 
-export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: PlanId) => void; disabled: boolean }) {
+export function HomePresentation({ onConsult, disabled, menu }: { onConsult: (plan?: PlanId) => void; disabled: boolean; menu?: ReactNode }) {
   const plans = Object.entries(PLANS) as [PlanId, (typeof PLANS)[PlanId]][];
   const { data } = useQuery({ queryKey: ["public-reviews"], queryFn: () => listPublicReviews(), staleTime: 60_000 });
-  const reviews = (data?.items.filter((review) => !!review.comment?.trim()) ?? []).slice(0, 2);
+  const reviews = data?.items.filter((review) => !!review.comment?.trim()) ?? [];
+  const reviewTrack = useRef<HTMLDivElement>(null);
+  const [activeReview, setActiveReview] = useState(0);
+  const [expandedReview, setExpandedReview] = useState<string | null>(null);
+  const showReview = (index: number) => {
+    const track = reviewTrack.current;
+    if (!track) return;
+    track.scrollTo({ left: index * track.clientWidth, behavior: "instant" });
+    setActiveReview(index);
+  };
 
   return (
     <div className="home-presentation">
@@ -57,10 +67,11 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: P
           <span className="home-brand-symbol" aria-hidden="true">✦</span>
           <span>Caminho das Cartas</span>
         </a>
+        <div className="home-menu">{menu}</div>
         <nav className="home-nav" aria-label="Navegação principal">
           <a href="#como-funciona">Como funciona</a>
           <a href="#consultas">Consultas</a>
-          <a href="#abordagem">Nossa abordagem</a>
+          <a href="#avaliacoes">Avaliações</a>
           <a href="#perguntas">Dúvidas</a>
         </nav>
       </header>
@@ -69,27 +80,28 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: P
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero-copy">
             <span className="home-eyebrow">CONSULTAS COM BARALHO CIGANO</span>
-            <h1 id="home-title">Um novo olhar para sua pergunta.</h1>
-            <p>Escolha uma tiragem Lenormand para refletir sobre uma dúvida, uma decisão ou um momento de mudança.</p>
-            <a className="home-primary-link" href="#consultas">Ver opções de leitura <ArrowRight size={17} aria-hidden="true" /></a>
-            <span className="home-hero-note"><LockKeyhole size={14} aria-hidden="true" /> Tiragens de 3, 5 ou 7 cartas</span>
+            <h1 id="home-title">O que as cartas revelam sobre você?</h1>
+            <p>Faça sua pergunta e receba uma leitura personalizada do Baralho Cigano.</p>
+            <div className="home-starting-price"><span>Consultas a partir de</span><strong>{formatBRL(Math.min(...plans.map(([, p]) => p.priceCents)))}</strong></div>
+            <Button className="home-primary-link" disabled={disabled} onClick={() => onConsult()}>Consultar minhas cartas <ArrowRight size={17} aria-hidden="true" /></Button>
+            <span className="home-hero-note"><LockKeyhole size={14} aria-hidden="true" /> Privado · Sem cadastro · Online</span>
           </div>
           <figure className="home-hero-image">
             <img src={heroSrc} alt="Cartas do Baralho Cigano dispostas sobre tecido bordô" width={1200} height={564} fetchPriority="high" />
-            <figcaption>Uma pausa para olhar sua questão com mais perspectiva.</figcaption>
           </figure>
         </section>
 
         <section className="home-section home-how" id="como-funciona" aria-labelledby="home-how-title">
           <div className="home-section-heading">
             <span className="home-eyebrow">SIMPLES E INTUITIVO</span>
-            <h2 id="home-how-title">Da pergunta à leitura</h2>
+            <h2 id="home-how-title">Como funciona?</h2>
           </div>
           <ol className="home-steps">
             <li><span>01</span><div><h3>Escolha a profundidade</h3><p>Compare tiragens de 3, 5 ou 7 cartas de acordo com o que deseja explorar.</p></div></li>
             <li><span>02</span><div><h3>Formule sua pergunta</h3><p>Escolha um tema e escreva o que gostaria de compreender melhor.</p></div></li>
             <li><span>03</span><div><h3>Receba sua leitura</h3><p>As cartas são interpretadas em conjunto para oferecer novas perspectivas.</p></div></li>
           </ol>
+          <p className="home-payment-note">Interpretação personalizada por IA.</p>
         </section>
 
         <section className="home-section home-consultations" id="consultas" aria-labelledby="home-plans-title">
@@ -132,21 +144,30 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: P
         </section>
 
         {reviews.length > 0 && (
-          <section className="home-section home-reviews" aria-label="Avaliações reais dos consulentes">
+          <section id="avaliacoes" className="home-section home-reviews" aria-label="Avaliações reais dos consulentes">
             <div className="home-section-heading">
               <span className="home-eyebrow">EXPERIÊNCIAS COMPARTILHADAS</span>
               <h2>O que dizem os consulentes</h2>
               <p><Star size={14} fill="currentColor" aria-hidden="true" /> {data!.average.toFixed(1).replace(".", ",")} de 5 · {data!.count} avaliações</p>
             </div>
-            <div className="home-review-list">
+            <div className="home-review-list" ref={reviewTrack} onScroll={(event) => {
+              const track = event.currentTarget;
+              setActiveReview(Math.round(track.scrollLeft / track.clientWidth));
+            }}>
               {reviews.map((review) => (
                 <figure key={review.id} className="home-review-card">
                   <div className="home-review-stars" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={13} fill={n <= review.rating ? "currentColor" : "none"} aria-hidden="true" />)}</div>
-                  <blockquote>“{review.comment}”</blockquote>
+                  <blockquote className={expandedReview === review.id ? "is-expanded" : ""}>“{review.comment}”</blockquote>
                   <figcaption>— {review.display_name || "Consulente"}</figcaption>
+                  {review.comment && review.comment.length > 140 && <button className="home-review-expand" type="button" aria-expanded={expandedReview === review.id} onClick={() => setExpandedReview(expandedReview === review.id ? null : review.id)}>{expandedReview === review.id ? "Mostrar menos" : "Ler avaliação completa"}</button>}
                 </figure>
               ))}
             </div>
+            {reviews.length > 1 && <div className="home-review-controls">
+              <button type="button" aria-label="Avaliação anterior" disabled={activeReview === 0} onClick={() => showReview(activeReview - 1)}><ChevronLeft size={18} /></button>
+              <div className="home-review-dots">{reviews.map((review, index) => <button type="button" key={review.id} aria-label={`Ver avaliação ${index + 1}`} aria-current={activeReview === index ? "true" : undefined} onClick={() => showReview(index)} />)}</div>
+              <button type="button" aria-label="Próxima avaliação" disabled={activeReview === reviews.length - 1} onClick={() => showReview(activeReview + 1)}><ChevronRight size={18} /></button>
+            </div>}
           </section>
         )}
 

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ComponentProps, ComponentType } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ vi.mock("@/lib/orders.functions", () => ({
 }));
 vi.mock("@/lib/device-fingerprint", () => ({ getDeviceFingerprint: async () => undefined }));
 vi.mock("@/lib/use-conversion", () => ({ useConversion: () => mocks.track }));
-vi.mock("@/components/HomePresentation", () => ({ HomePresentation: ({ onConsult, disabled }: { onConsult: () => void; disabled: boolean }) => <button disabled={disabled} onClick={onConsult}>Consultar minhas cartas</button> }));
+vi.mock("@/components/HomePresentation", () => ({ HomePresentation: ({ onConsult, disabled, menu }: { onConsult: () => void; disabled: boolean; menu?: ReactNode }) => <>{menu}<button disabled={disabled} onClick={() => onConsult()}>Consultar minhas cartas</button></> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: vi.fn() } } }));
 vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: {} } }));
 

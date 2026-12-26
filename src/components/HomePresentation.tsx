@@ -1,193 +1,175 @@
-import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, LockKeyhole, MessageCircle, Star, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, LockKeyhole, MessageCircle, ShieldCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FAQ } from "@/components/HomeTrust";
 import { helpLink } from "@/components/HelpButton";
 import { listPublicReviews } from "@/lib/reviews.functions";
 import { PLANS, formatBRL, type PlanId } from "@/lib/lenormand";
 import heroSrc from "@/assets/caminho-das-cartas-hero.jpg";
 import "./home-presentation.css";
 
+const planDescriptions: Record<PlanId, { indication: string; description: string }> = {
+  essencial: {
+    indication: "Para uma dúvida pontual",
+    description: "Uma leitura objetiva para observar sua situação por outro ângulo.",
+  },
+  profunda: {
+    indication: "Para explorar uma decisão",
+    description: "Considere raízes, desafios e possibilidades antes de escolher.",
+  },
+  completa: {
+    indication: "Para situações com várias camadas",
+    description: "Uma leitura mais ampla para relacionar diferentes aspectos do mesmo tema.",
+  },
+};
+
+const faqItems = [
+  {
+    question: "O que é o Baralho Cigano Lenormand?",
+    answer: "É um baralho de 36 cartas com símbolos do cotidiano. As combinações ajudam a explorar uma pergunta por diferentes perspectivas.",
+  },
+  {
+    question: "Como funciona a consulta?",
+    answer: "Você escolhe o assunto, escreve sua pergunta, seleciona as cartas e recebe uma interpretação personalizada. Nas consultas pagas, o Pix é confirmado antes da liberação da leitura.",
+  },
+  {
+    question: "Minha pergunta fica em sigilo?",
+    answer: "Sua pergunta é usada para preparar a leitura e não aparece publicamente. O acesso à interpretação é feito por um link pessoal.",
+  },
+  {
+    question: "Como faço o pagamento?",
+    answer: "O pagamento é feito por Pix dentro do próprio fluxo da consulta. Você verá as instruções e a confirmação na tela.",
+  },
+  {
+    question: "A leitura prevê o futuro?",
+    answer: "A proposta é oferecer reflexão e novas perspectivas, não previsões garantidas. A leitura não substitui orientação médica, psicológica, jurídica ou financeira.",
+  },
+];
+
 export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: PlanId) => void; disabled: boolean }) {
   const plans = Object.entries(PLANS) as [PlanId, (typeof PLANS)[PlanId]][];
-  return <div className="home-presentation">
-    <div className="home-topline"><span className="home-brand-mark">✦</span><span>CAMINHO DAS CARTAS</span><span className="home-topline-rule" /></div>
-    <div className="home-hero-wrap">
-      <img src={heroSrc} alt="Mesa de Baralho Cigano com cartas e elementos dourados" width={1200} height={564} fetchPriority="high" className="home-hero" />
-      <div className="home-hero-shade" />
-      <div className="home-hero-copy">
-        <span className="home-eyebrow"><Sparkles size={13}/> UMA PAUSA PARA OUVIR SUA INTUIÇÃO</span>
-        <h1>Encontre clareza<br/><em>no seu caminho.</em></h1>
-        <p>Faça sua pergunta e receba uma interpretação personalizada do Baralho Cigano.</p>
-        <div className="home-hero-trust"><span><LockKeyhole size={13}/> Privado</span><span>·</span><span>Sem cadastro</span><span>·</span><span>Online</span></div>
+  const { data } = useQuery({ queryKey: ["public-reviews"], queryFn: () => listPublicReviews(), staleTime: 60_000 });
+  const reviews = (data?.items.filter((review) => !!review.comment?.trim()) ?? []).slice(0, 2);
+
+  return (
+    <div className="home-presentation">
+      <header className="home-header">
+        <a className="home-brand" href="#inicio" aria-label="Caminho das Cartas — início">
+          <span className="home-brand-symbol" aria-hidden="true">✦</span>
+          <span>Caminho das Cartas</span>
+        </a>
+        <nav className="home-nav" aria-label="Navegação principal">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#consultas">Consultas</a>
+          <a href="#abordagem">Nossa abordagem</a>
+          <a href="#perguntas">Dúvidas</a>
+        </nav>
+      </header>
+
+      <div id="inicio">
+        <section className="home-hero" aria-labelledby="home-title">
+          <div className="home-hero-copy">
+            <span className="home-eyebrow">CONSULTAS COM BARALHO CIGANO</span>
+            <h1 id="home-title">Um novo olhar para sua pergunta.</h1>
+            <p>Escolha uma tiragem Lenormand para refletir sobre uma dúvida, uma decisão ou um momento de mudança.</p>
+            <a className="home-primary-link" href="#consultas">Ver opções de leitura <ArrowRight size={17} aria-hidden="true" /></a>
+            <span className="home-hero-note"><LockKeyhole size={14} aria-hidden="true" /> Tiragens de 3, 5 ou 7 cartas</span>
+          </div>
+          <figure className="home-hero-image">
+            <img src={heroSrc} alt="Cartas do Baralho Cigano dispostas sobre tecido bordô" width={1200} height={564} fetchPriority="high" />
+            <figcaption>Uma pausa para olhar sua questão com mais perspectiva.</figcaption>
+          </figure>
+        </section>
+
+        <section className="home-section home-how" id="como-funciona" aria-labelledby="home-how-title">
+          <div className="home-section-heading">
+            <span className="home-eyebrow">SIMPLES E INTUITIVO</span>
+            <h2 id="home-how-title">Da pergunta à leitura</h2>
+          </div>
+          <ol className="home-steps">
+            <li><span>01</span><div><h3>Escolha a profundidade</h3><p>Compare tiragens de 3, 5 ou 7 cartas de acordo com o que deseja explorar.</p></div></li>
+            <li><span>02</span><div><h3>Formule sua pergunta</h3><p>Escolha um tema e escreva o que gostaria de compreender melhor.</p></div></li>
+            <li><span>03</span><div><h3>Receba sua leitura</h3><p>As cartas são interpretadas em conjunto para oferecer novas perspectivas.</p></div></li>
+          </ol>
+        </section>
+
+        <section className="home-section home-consultations" id="consultas" aria-labelledby="home-plans-title">
+          <div className="home-section-heading">
+            <span className="home-eyebrow">ESCOLHA SUA TIRAGEM</span>
+            <h2 id="home-plans-title">Qual leitura faz sentido para você?</h2>
+            <p>O número de cartas amplia a profundidade da tiragem. Compare as opções antes de escolher.</p>
+          </div>
+          <div className="home-plan-list">
+            {plans.map(([id, plan]) => {
+              const copy = planDescriptions[id];
+              return (
+                <article key={id} className={`home-plan-card ${id === "profunda" ? "home-plan-featured" : ""}`}>
+                  <div className="home-plan-topline"><span>{plan.count} cartas</span>{id === "profunda" && <span className="home-plan-tag">Tiragem intermediária</span>}</div>
+                  <h3>{id === "essencial" ? "Leitura Essencial" : id === "profunda" ? "Leitura de Caminhos" : "Leitura Completa"}</h3>
+                  <p className="home-plan-indication">{copy.indication}</p>
+                  <p className="home-plan-description">{copy.description}</p>
+                  <div className="home-plan-bottom">
+                    <div><strong>{formatBRL(plan.priceCents)}</strong><span>pagamento único</span></div>
+                    <Button className="home-plan-button" disabled={disabled} onClick={() => onConsult(id)}>Escolher leitura</Button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="home-payment-note"><ShieldCheck size={15} aria-hidden="true" /> Pagamento via Pix. Você verá a confirmação antes de receber sua leitura.</p>
+        </section>
+
+        <section className="home-section home-approach" id="abordagem" aria-labelledby="home-approach-title">
+          <div className="home-section-heading">
+            <span className="home-eyebrow">NOSSA ABORDAGEM</span>
+            <h2 id="home-approach-title">Reflexão, sem promessas.</h2>
+            <p>O Lenormand é um baralho de 36 cartas. A leitura combina seus símbolos para explorar uma pergunta, não para dar uma resposta definitiva.</p>
+          </div>
+          <div className="home-principles">
+            <div><Check size={17} aria-hidden="true" /><p><strong>Símbolos em contexto</strong><span>O significado de cada carta considera a pergunta e as demais cartas da tiragem.</span></p></div>
+            <div><Check size={17} aria-hidden="true" /><p><strong>A decisão é sua</strong><span>A leitura oferece perspectivas, sem decidir por você ou substituir orientação profissional.</span></p></div>
+            <div><Check size={17} aria-hidden="true" /><p><strong>Privacidade respeitada</strong><span>Sua pergunta é utilizada no processo da consulta e não é exibida publicamente.</span></p></div>
+          </div>
+        </section>
+
+        {reviews.length > 0 && (
+          <section className="home-section home-reviews" aria-label="Avaliações reais dos consulentes">
+            <div className="home-section-heading">
+              <span className="home-eyebrow">EXPERIÊNCIAS COMPARTILHADAS</span>
+              <h2>O que dizem os consulentes</h2>
+              <p><Star size={14} fill="currentColor" aria-hidden="true" /> {data!.average.toFixed(1).replace(".", ",")} de 5 · {data!.count} avaliações</p>
+            </div>
+            <div className="home-review-list">
+              {reviews.map((review) => (
+                <figure key={review.id} className="home-review-card">
+                  <div className="home-review-stars" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={13} fill={n <= review.rating ? "currentColor" : "none"} aria-hidden="true" />)}</div>
+                  <blockquote>“{review.comment}”</blockquote>
+                  <figcaption>— {review.display_name || "Consulente"}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="home-section home-faq" id="perguntas" aria-labelledby="home-faq-title">
+          <div className="home-section-heading">
+            <span className="home-eyebrow">AINDA TEM DÚVIDAS?</span>
+            <h2 id="home-faq-title">Antes de começar</h2>
+          </div>
+          <div className="home-faq-list">
+            {faqItems.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}<ChevronDown size={17} aria-hidden="true" /></summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="home-contact">
+          <div><span className="home-eyebrow">PRECISA DE AJUDA?</span><h2>Estamos aqui para ajudar.</h2></div>
+          <a href={helpLink("planos")} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /> Falar pelo WhatsApp</a>
+        </section>
       </div>
     </div>
-
-    <section className="home-plans" aria-labelledby="home-plans-title">
-      <div className="home-section-heading">
-        <span className="home-eyebrow">ESCOLHA SUA EXPERIÊNCIA</span>
-        <h2 id="home-plans-title">Uma leitura para cada momento</h2>
-        <p>Escolha a profundidade da sua consulta. Você verá o valor antes de continuar.</p>
-      </div>
-      <div className="home-plan-grid">
-        {plans.map(([id, plan]) => <article key={id} className={`home-plan-card ${id === "profunda" ? "home-plan-featured" : ""}`}>
-          {id === "profunda" && <span className="home-plan-ribbon">MAIS DETALHADA</span>}
-          <span className="home-plan-count">{plan.count} CARTAS</span>
-          <h3>{plan.name}</h3>
-          <p className="home-plan-description">{id === "essencial" ? "Uma visão objetiva para sua pergunta." : id === "profunda" ? "Explore raízes, desafios e possibilidades." : "Uma leitura ampla, com mais pontos de reflexão."}</p>
-          <div className="home-plan-price">{formatBRL(plan.priceCents)}</div>
-          <p className="home-plan-caption">pagamento único</p>
-          <Button className="home-plan-button" disabled={disabled} onClick={() => onConsult(id)}>Escolher {plan.count} cartas</Button>
-        </article>)}
-      </div>
-      <p className="home-price-note"><ShieldCheck size={14}/> Pagamento via Pix · Sua leitura é liberada após a confirmação.</p>
-    </section>
-
-    <section className="home-how">
-      <div className="home-section-heading"><span className="home-eyebrow">SIMPLES E INTUITIVO</span><h2>Como funciona</h2></div>
-      <div className="home-how-grid">
-        <div><span>01</span><h3>Faça sua pergunta</h3><p>Escolha o assunto e escreva o que deseja compreender.</p></div>
-        <div><span>02</span><h3>Escolha suas cartas</h3><p>Concentre-se na sua intenção e selecione as cartas.</p></div>
-        <div><span>03</span><h3>Receba sua leitura</h3><p>Após o pagamento, sua interpretação fica disponível online.</p></div>
-      </div>
-    </section>
-
-    <section className="home-cta-panel">
-      <span className="home-eyebrow">SEU MOMENTO, SUA PERGUNTA</span>
-      <h2>O primeiro passo é olhar para dentro.</h2>
-      <Button className="home-cta" disabled={disabled} onClick={() => onConsult("profunda")}>Começar minha consulta <ArrowUpRight size={17}/></Button>
-      <p><LockKeyhole size={13}/> Sua pergunta é tratada com privacidade.</p>
-    </section>
-    <HomeReviewCarousel />
-    <section aria-label="Ajuda e suporte" className="home-support">
-      <details className="group/faq">
-        <summary><CircleHelp size={19}/><span>Dúvidas frequentes</span><ChevronDown size={16}/></summary>
-        <div className="home-faq-content">{FAQ.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
-      </details>
-      <a href={helpLink("planos")} target="_blank" rel="noreferrer"><MessageCircle size={18}/><span>Suporte pelo WhatsApp</span><ArrowUpRight size={16}/></a>
-    </section>
-  </div>;
-}
-
-function HomeReviewCarousel() {
-  const { data } = useQuery({ queryKey: ["public-reviews"], queryFn: () => listPublicReviews(), staleTime: 60_000 });
-  const items = (data?.items.filter(r => !!r.comment?.trim()) ?? []).slice(0, 3);
-  const count = items.length;
-  const [active, setActive] = useState(0);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [interacting, setInteracting] = useState(false);
-  const [motion, setMotion] = useState<{ from: number; to: number; direction: number; progress: number } | null>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const frame = useRef<number | null>(null);
-  const busy = useRef(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => { setReducedMotion(media.matches); };
-    sync();
-    if (media.addEventListener) {
-      media.addEventListener("change", sync);
-      return () => media.removeEventListener("change", sync);
-    }
-    media.addListener(sync);
-    return () => media.removeListener(sync);
-  }, []);
-
-  useEffect(() => {
-    setActive(0);
-    setMotion(null);
-    busy.current = false;
-    return () => {
-      if (frame.current !== null) window.cancelAnimationFrame(frame.current);
-      frame.current = null;
-      busy.current = false;
-    };
-  }, [count]);
-
-  const move = (target: number, direction: number) => {
-    if (count < 2 || busy.current) return;
-    const next = (target + count) % count;
-    if (next === active) return;
-    setExpanded(null);
-    if (reducedMotion) { setActive(next); return; }
-    busy.current = true;
-    let started: number | null = null;
-    const from = active;
-    setMotion({ from, to: next, direction, progress: 0 });
-    const tick = (now: number) => {
-      if (started === null) started = now;
-      const fraction = Math.min(1, (now - started) / 460);
-      const progress = 1 - Math.pow(1 - fraction, 3);
-      if (fraction < 1) {
-        setMotion({ from, to: next, direction, progress });
-        frame.current = window.requestAnimationFrame(tick);
-      } else {
-        setActive(next);
-        setMotion(null);
-        frame.current = null;
-        busy.current = false;
-      }
-    };
-    frame.current = window.requestAnimationFrame(tick);
-  };
-
-  useEffect(() => {
-    if (count < 2 || expanded || motion || interacting) return;
-    const timer = window.setTimeout(() => {
-      move(active + 1, 1);
-    }, 5500);
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion, count, expanded, motion, interacting, active]);
-
-  if (!data?.count) return null;
-  return <section aria-label="Avaliações reais dos consulentes" className="mx-auto mt-6 max-w-[400px]">
-    <p className="flex items-center justify-center gap-1.5 text-xs text-gold"><Star className="h-3 w-3 fill-gold" aria-hidden="true" />{data.average.toFixed(1).replace(".", ",")}/5 · {data.count} avaliações</p>
-    {count > 0 && <>
-      <div className="mt-2.5 w-full min-w-0" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", overflow: "hidden", touchAction: "pan-y pinch-zoom" }}
-        onTouchStart={event => {
-          const finger = event.touches[0];
-          if (!finger) return;
-          touch.current = { x: finger.clientX, y: finger.clientY };
-          setInteracting(true);
-        }}
-        onTouchCancel={() => { touch.current = null; setInteracting(false); }}
-        onTouchEnd={event => {
-          const start = touch.current;
-          const finger = event.changedTouches[0];
-          touch.current = null;
-          setInteracting(false);
-          if (!start || !finger) return;
-          const dx = finger.clientX - start.x;
-          const dy = finger.clientY - start.y;
-          if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
-            const direction = dx < 0 ? 1 : -1;
-            move(active + direction, direction);
-          }
-        }}>
-        {items.map((review, index) => {
-          const visible = motion ? index === motion.from || index === motion.to : index === active;
-          const offset = motion
-            ? index === motion.from ? -motion.direction * motion.progress * 100
-              : index === motion.to ? motion.direction * (1 - motion.progress) * 100 : 0
-            : 0;
-          return <div key={review.id} aria-hidden={index !== active}
-            style={{ gridArea: "1 / 1", minWidth: 0, paddingInline: 4, visibility: visible ? "visible" : "hidden", transform: `translate3d(${offset}%, 0, 0)`, pointerEvents: !motion && index === active ? "auto" : "none" }}>
-            <figure className="rounded-xl bg-card px-3.5 py-3" style={{ margin: 0, height: "100%", boxSizing: "border-box" }} aria-label={`Avaliação ${index + 1} de ${count}`}>
-              <div className="flex gap-0.5" aria-label={`${review.rating} de 5 estrelas`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`h-3 w-3 ${n <= review.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} aria-hidden="true" />)}</div>
-              <blockquote className={`mt-2 break-words text-[14px] leading-[1.45] tracking-normal text-muted-foreground ${expanded === review.id ? "" : "line-clamp-3"}`}>“{review.comment}”</blockquote>
-              {(review.comment?.length ?? 0) > 140 && <Button variant="link" tabIndex={!motion && index === active ? 0 : -1} className="h-7 px-0 text-xs text-gold" aria-expanded={expanded === review.id} onClick={() => setExpanded(expanded === review.id ? null : review.id)}>{expanded === review.id ? "Ler menos" : "Ler mais"}</Button>}
-              <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">— {review.display_name || "Consulente anônimo"}</figcaption>
-            </figure>
-          </div>;
-        })}
-      </div>
-      {count > 1 && <div className="relative mt-1 flex items-center justify-center">
-        <Button variant="ghost" size="icon" className="h-11 w-8 shrink-0 justify-end p-0 pr-1 text-gold" aria-label="Avaliação anterior" onClick={() => move(active - 1, -1)}><ChevronLeft className="h-4 w-4" /></Button>
-        <div className="flex items-center justify-center" aria-label="Escolher avaliação">{items.map((r, i) => <Button key={r.id} variant="ghost" size="icon" className="h-11 w-5 shrink-0 p-0" aria-label={`Ver avaliação ${i + 1}`} aria-current={active === i ? "true" : undefined} onClick={() => move(i, i > active ? 1 : -1)}><span className={`h-1.5 w-1.5 rounded-full ${active === i ? "bg-gold" : "bg-gold/25"}`} /></Button>)}</div>
-        <Button variant="ghost" size="icon" className="h-11 w-8 shrink-0 justify-start p-0 pl-1 text-gold" aria-label="Próxima avaliação" onClick={() => move(active + 1, 1)}><ChevronRight className="h-4 w-4" /></Button>
-      </div>}
-    </>}
-  </section>;
+  );
 }

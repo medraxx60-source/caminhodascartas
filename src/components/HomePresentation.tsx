@@ -65,7 +65,7 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: P
         </nav>
       </header>
 
-      <main id="inicio">
+      <div id="inicio">
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero-copy">
             <span className="home-eyebrow">CONSULTAS COM BARALHO CIGANO</span>
@@ -169,7 +169,7 @@ export function HomePresentation({ onConsult, disabled }: { onConsult: (plan?: P
           <div><span className="home-eyebrow">PRECISA DE AJUDA?</span><h2>Estamos aqui para ajudar.</h2></div>
           <a href={helpLink("planos")} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /> Falar pelo WhatsApp</a>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

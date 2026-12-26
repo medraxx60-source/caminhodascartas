@@ -461,7 +461,7 @@ function Index() {
       </>)}
 
       {p && step === 1 && consultStage === "subject" && (
-        <section className="mt-8">
+        <section className="consult-stage consult-subject mt-8">
           <h2 className="text-center font-display text-3xl font-semibold leading-tight text-gold">Qual assunto deseja consultar?</h2>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {CATEGORIES.map((c, i) => {
@@ -477,7 +477,7 @@ function Index() {
       )}
 
       {p && step === 1 && consultStage === "question" && category && (
-        <section className="mt-8">
+        <section className="consult-stage consult-question mt-8">
           <p className="text-center text-sm text-gold">{category}</p>
           <h2 className="mt-2 text-center font-display text-3xl font-semibold leading-tight text-gold">O que você deseja saber?</h2>
           <Textarea id="pergunta" aria-label="Sua pergunta" placeholder="Escreva sua pergunta aqui..." className="mt-6 min-h-36 bg-card text-base" maxLength={1000}
@@ -499,7 +499,7 @@ function Index() {
       )}
 
       {p && step === 1 && consultStage === "plan" && (
-        <section className="mt-8">
+        <section className="consult-stage consult-plan mt-8">
           <h2 className="text-center font-display text-3xl font-semibold leading-tight text-gold">Escolha sua consulta</h2>
           <div className="mt-6 space-y-3">
             {(Object.keys(PLANS) as PlanId[]).map((id) => {
@@ -528,7 +528,7 @@ function Index() {
       )}
 
       {p && step === 2 && ritualDone && (
-        <section className="mt-6">
+        <section className="consult-stage consult-cards mt-6">
           <div className="mx-auto max-w-[300px] text-center">
             <h2 className="font-display text-3xl font-semibold leading-tight tracking-normal text-foreground">Escolha {p.count} cartas</h2>
             {lockedPicks === 0 && !token && <p className="mx-auto mt-3 max-w-[280px] text-sm leading-snug tracking-normal text-muted-foreground [text-wrap:balance]">Respire fundo e mentalize sua pergunta.</p>}
@@ -599,7 +599,7 @@ function Index() {
       </Dialog>
 
       <Dialog open={!!token && pixOpen} onOpenChange={(open) => setPixOpen(open)}>
-        <DialogContent className="mystic w-[calc(100%-1.5rem)] max-w-lg max-h-[90dvh] min-w-0 overflow-x-hidden overflow-y-auto rounded-lg p-5 pb-8 sm:p-6 [&>button.absolute]:hidden" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
+        <DialogContent className="mystic consult-payment-dialog w-[calc(100%-1.5rem)] max-w-lg max-h-[90dvh] min-w-0 overflow-x-hidden overflow-y-auto rounded-lg p-5 pb-8 sm:p-6 [&>button.absolute]:hidden" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
           <DialogHeader>
             <DialogTitle className="font-display text-3xl text-primary">Pagamento Pix</DialogTitle>
             <DialogDescription className="text-sm">

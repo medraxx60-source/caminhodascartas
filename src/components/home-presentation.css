@@ -61,3 +61,26 @@
  .home-how-grid>div>span { display:block; margin-bottom:4px; }
 }
 @media (prefers-reduced-motion:reduce) { .home-presentation .home-review-track.is-moving { transition:none!important; } }
+
+/* Consultation journey: same behavior and state, clearer premium presentation. */
+.mystic main .consult-stage { position:relative; }
+.mystic main .consult-stage>h2 { max-width:360px; margin-inline:auto; text-wrap:balance; }
+.mystic main .consult-subject>div.grid { gap:11px; }
+.mystic main .consult-subject>div.grid>button { min-height:124px; border-radius:16px; border-color:color-mix(in oklch,var(--gold) 25%,var(--border)); background:linear-gradient(145deg,rgba(91,36,59,.38),rgba(36,14,29,.82)); box-shadow:inset 0 1px rgba(255,255,255,.035); font-size:13px; line-height:1.35; }
+.mystic main .consult-subject>div.grid>button[aria-pressed="true"] { border-color:var(--gold); background:linear-gradient(145deg,rgba(128,75,72,.5),rgba(52,18,37,.95)); box-shadow:0 0 0 1px color-mix(in oklch,var(--gold) 25%,transparent),0 12px 25px -20px var(--gold); }
+.mystic main .consult-question textarea { border:1px solid color-mix(in oklch,var(--gold) 35%,var(--border)); border-radius:15px; background:rgba(255,255,255,.035); line-height:1.6; }
+.mystic main .consult-question textarea:focus-visible { outline:2px solid color-mix(in oklch,var(--gold) 55%,transparent); outline-offset:2px; }
+.mystic main .consult-question button.rounded-lg { border-color:color-mix(in oklch,var(--gold) 22%,transparent); background:rgba(255,255,255,.035); line-height:1.45; }
+.mystic main .consult-plan>div.mt-6 { gap:11px; }
+.mystic main .consult-plan>div.mt-6>button { min-height:88px; border-radius:15px; border-color:color-mix(in oklch,var(--gold) 25%,var(--border)); background:linear-gradient(145deg,rgba(91,36,59,.34),rgba(36,14,29,.84)); padding:16px; }
+.mystic main .consult-plan>div.mt-6>button[aria-pressed="true"] { border-color:var(--gold); background:linear-gradient(145deg,rgba(128,75,72,.48),rgba(52,18,37,.94)); box-shadow:0 0 0 1px color-mix(in oklch,var(--gold) 20%,transparent); }
+.mystic main .consult-plan>div.mt-6>button span span:first-child { color:var(--foreground); }
+.mystic main .consult-cards .cc-card-flip { border-radius:16px; }
+.mystic main .consult-cards #ver-interpretacao { box-shadow:0 10px 30px -12px color-mix(in oklch,var(--gold) 40%,transparent); }
+.consult-payment-dialog { border:1px solid color-mix(in oklch,var(--gold) 45%,transparent)!important; background:linear-gradient(155deg,oklch(.24 .065 350),oklch(.17 .04 350))!important; box-shadow:0 25px 80px rgba(0,0,0,.55); }
+.consult-payment-dialog [data-slot="dialog-title"] { text-align:center; color:var(--gold); }
+.consult-payment-dialog [data-slot="dialog-description"] { text-align:center; color:var(--muted-foreground); }
+.consult-payment-dialog details { border-color:color-mix(in oklch,var(--gold) 30%,transparent); background:rgba(255,255,255,.025); }
+@media (min-width:560px) {
+ .mystic main .consult-subject>div.grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

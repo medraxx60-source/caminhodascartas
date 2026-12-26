@@ -148,9 +148,9 @@ export function DailyMessage() {
             {completed && (
               <footer className="mt-6 border-t border-gold/30 pt-5">
                 <h3 className="font-display text-2xl text-gold">Quer fazer sua própria pergunta?</h3>
-                <p className="mt-2 text-base text-foreground">Sua primeira tiragem de 3 cartas é grátis</p>
-                <p className="mt-1 text-xs text-muted-foreground">Para novos visitantes, conforme disponibilidade da cortesia.</p>
-                <Button asChild size="lg" className="mt-4 h-12 w-full"><Link to="/">Experimentar gratuitamente<ArrowRight /></Link></Button>
+                <p className="mt-2 text-base text-foreground">Conheça nossas consultas personalizadas</p>
+                <p className="mt-1 text-xs text-muted-foreground">Escolha seu plano e receba uma interpretação personalizada.</p>
+                <Button asChild size="lg" className="mt-4 h-12 w-full"><Link to="/">Conhecer as consultas<ArrowRight /></Link></Button>
               </footer>
             )}
           </section>

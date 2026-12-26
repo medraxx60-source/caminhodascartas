@@ -16,3 +16,7 @@
 - [x] Unificar topo e identidade da home, preservando o banner original e os fluxos.
 - [x] Refinar planos, carrossel de avaliações reais e FAQ para celular.
 - [x] Verificar 360/390px e desktop, testes e compilação; salvar sem publicar.
+
+# Home enxuta
+- [x] Reduzir textos repetidos, aproximar avaliações do botão e compactar planos e dúvidas.
+- [x] Conferir celular e desktop, avaliações, dúvidas e entrada da consulta; salvar sem publicar.

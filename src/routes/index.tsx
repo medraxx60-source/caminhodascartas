@@ -457,7 +457,7 @@ function Index() {
       </Sheet>
 
       </header>
-      <HomePresentation disabled={freePending} onConsult={() => startWith(null, plan && !isFreePlan(plan) ? plan : freeEligible ? "profunda" : "essencial")} />
+      <HomePresentation disabled={freePending} onConsult={(selectedPlan) => startWith(null, selectedPlan ?? (plan && !isFreePlan(plan) ? plan : freeEligible ? "profunda" : "essencial"))} />
       </>)}
 
       {p && step === 1 && consultStage === "subject" && (
